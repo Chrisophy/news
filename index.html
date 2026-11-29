@@ -1,0 +1,2870 @@
+<!DOCTYPE html>
+<html lang="de" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal News — Deutscher & Lokaler Nachrichten-Aggregator</title>
+    
+    <!-- Google Fonts: Inter & Merriweather für editorialen Zeitungs-Charakter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,700;0,900;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        serif: ['Merriweather', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        editorial: {
+                            paper: '#FAF9F6',
+                            ink: '#141413',
+                            accent: '#B91C1C',
+                            darkBg: '#0F1115',
+                            darkCard: '#181B20',
+                            darkBorder: '#2A2E37'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        html { font-size: 85%; }
+
+        /* Custom Scrollbar für horizontale Filterleisten */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* Sanfte Übergänge */
+        body {
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* Wetter-Animationen */
+        @keyframes sun-spin { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(15deg) scale(1.1); } 100% { transform: rotate(0deg) scale(1); } }
+        @keyframes rain-drop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+        @keyframes snow-flake { 0%, 100% { transform: translateY(0) translateX(0); } 25% { transform: translateY(2px) translateX(2px); } 75% { transform: translateY(2px) translateX(-2px); } }
+        @keyframes thunder-shake { 0% { transform: translate(0,0); } 10% { transform: translate(-2px,-1px); filter: brightness(1.2); } 20% { transform: translate(2px,1px); } 30% { transform: translate(0,0); } }
+        .ani-sun { display: inline-block; animation: sun-spin 4s infinite ease-in-out; }
+        .ani-rain { display: inline-block; animation: rain-drop 1.5s infinite ease-in-out; }
+        .ani-snow { display: inline-block; animation: snow-flake 3s infinite ease-in-out; }
+        .ani-thunder { display: inline-block; animation: thunder-shake 2s infinite; }
+        .ani-cloud { display: inline-block; animation: rain-drop 3s infinite ease-in-out; }
+
+        /* Line Clamp Fallbacks */
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-editorial-paper text-editorial-ink dark:bg-editorial-darkBg dark:text-slate-100 min-h-screen flex flex-col antialiased selection:bg-red-600 selection:text-white">
+
+    <!-- Top Status & Datum Bar -->
+    <div class="bg-slate-900 text-slate-300 dark:bg-black text-xs py-1.5 px-4 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <span id="current-date" class="font-medium text-slate-200">Mittwoch, 25. November 2026</span>
+                <span class="hidden sm:inline text-slate-600">|</span>
+                <span class="flex items-center gap-1.5 text-emerald-400">
+                    <span id="live-pulse-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="feed-status-text">Initialisiere Live-Feeds...</span>
+                </span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span id="last-updated" class="text-slate-400">Stand: Wird geladen...</span>
+                <button onclick="refreshAllFeeds(true)" id="btn-refresh" class="flex items-center gap-1 text-white hover:text-red-400 transition-colors font-medium cursor-pointer" title="Nachrichten jetzt aktualisieren">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="refresh-icon"></i>
+                    <span>Aktualisieren</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Haupt-Header (Masthead) -->
+    <header class="bg-white dark:bg-editorial-darkCard border-b border-slate-200 dark:border-editorial-darkBorder sticky top-0 z-30 shadow-xs transition-transform duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                
+                <!-- Logo & Untertitel -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="resetAllFilters()">
+                        <div class="w-10 h-10 rounded-xl bg-red-700 text-white flex items-center justify-center shadow-sm">
+                            <i data-lucide="newspaper" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-serif text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white leading-none">
+                                UNIVERSAL <span class="text-red-700 dark:text-red-500">NEWS</span>
+                            </h1>
+                            <p class="hidden sm:block text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium tracking-wide uppercase">
+                                Deutschland, Welt & Lokal (Niederrhein &amp; Düsseldorf)
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Action Buttons -->
+                    <div class="flex md:hidden items-center gap-2">
+                        <button onclick="openSourcesModal()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer" title="Quellen verwalten">
+                            <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                        </button>
+                        <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer" title="Erscheinungsbild wechseln">
+                            <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                            <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Suchleiste & Desktop-Werkzeuge -->
+                <div class="flex items-center gap-2.5 flex-1 md:max-w-xl justify-end">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input 
+                            type="text" 
+                            id="search-input" 
+                            placeholder="Suchen: Schlagzeile, Ort, Thema..." 
+                            oninput="handleSearch(this.value)"
+                            class="w-full pl-10 pr-9 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-transparent focus:border-red-600 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition-all text-slate-900 dark:text-white placeholder-slate-400"
+                        >
+                        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <button onclick="openSourcesModal()" class="hidden md:flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium transition cursor-pointer shrink-0">
+                        <i data-lucide="rss" class="w-4 h-4 text-red-600 dark:text-red-400"></i>
+                        <span>Quellen</span>
+                        <span id="active-sources-badge" class="px-1.5 py-0.5 text-xs rounded-md bg-white dark:bg-slate-900 font-semibold">0</span>
+                    </button>
+
+                    <button onclick="toggleDarkMode()" class="hidden md:flex p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer shrink-0" title="Hell-/Dunkelmodus">
+                        <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kategorie-Navigation (Scope & Ressorts) -->
+            <nav class="mt-4 pt-3 border-t border-slate-100 dark:border-editorial-darkBorder flex items-center gap-3">
+                <div class="flex items-center gap-1.5 flex-1 min-w-0 overflow-x-auto no-scrollbar" id="category-tabs">
+                    <!-- Wird per JS befüllt -->
+                </div>
+
+                <!-- Merkliste Tab Button -->
+                <button onclick="toggleBookmarksView()" id="btn-bookmarks-tab" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition shrink-0 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                    <i data-lucide="bookmark" class="w-4 h-4 text-amber-600 dark:text-amber-400"></i>
+                    <span>Merkliste</span>
+                    <span id="bookmark-count" class="ml-0.5 px-1.5 py-0.2 text-xs rounded-full bg-slate-200 dark:bg-slate-700 font-semibold">0</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hauptbereich -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+        
+        <!-- Eilmeldungs-Banner (falls aktiv) -->
+        <div id="breaking-banner" class="hidden mb-6 rounded-2xl bg-red-700 text-white p-3.5 sm:px-5 shadow-md flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 overflow-hidden">
+                <span class="px-2.5 py-1 rounded-lg bg-white text-red-700 text-xs font-black uppercase tracking-wider shrink-0 animate-pulse">
+                    Eilmeldung
+                </span>
+                <p id="breaking-text" class="text-sm sm:text-base font-semibold truncate cursor-pointer hover:underline" onclick="openBreakingArticle()">
+                    ...
+                </p>
+            </div>
+            <button onclick="document.getElementById('breaking-banner').classList.add('hidden')" class="text-red-200 hover:text-white shrink-0 p-1 cursor-pointer">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Wetter & Unwetter -->
+        <section id="weather-panel" class="mb-6 bg-white dark:bg-editorial-darkCard rounded-2xl border border-slate-200 dark:border-editorial-darkBorder shadow-2xs overflow-hidden">
+            <div class="flex items-center justify-between gap-3 px-4 py-3 cursor-pointer select-none" onclick="toggleWeatherPanel()">
+                <div class="flex items-center gap-2 min-w-0 flex-wrap">
+                    <i data-lucide="cloud-sun" class="w-5 h-5 text-sky-600 dark:text-sky-400 shrink-0"></i>
+                    <h2 id="weather-title" class="text-sm font-bold text-slate-900 dark:text-white truncate">Wetter &amp; Unwetter</h2>
+                    <span id="weather-alert-badge" class="hidden px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"></span>
+                </div>
+                <div class="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                    <span id="weather-updated" class="hidden sm:inline"></span>
+                    <button onclick="event.stopPropagation(); loadWeatherPanel(true)" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title="Wetter aktualisieren">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </button>
+                    <span id="weather-chevron" class="transition-transform duration-200 inline-flex">
+                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </span>
+                </div>
+            </div>
+            <div id="weather-body" class="px-4 pb-4 pt-3 space-y-3 border-t border-slate-100 dark:border-slate-800">
+                <div id="weather-warning"></div>
+                <div id="weather-content" class="text-sm text-slate-500 dark:text-slate-400">Lade Wetter...</div>
+                <p class="text-[11px] text-slate-400 dark:text-slate-500">
+                    Die Warnungen werden aus den Vorhersagedaten von Open-Meteo für die nächsten 24 Stunden berechnet und ersetzen keine amtlichen Warnungen:
+                    <a href="https://warnung.bund.de" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-700 dark:hover:text-slate-300">warnung.bund.de</a>,
+                    <a href="https://www.dwd.de" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-700 dark:hover:text-slate-300">DWD</a>.
+                </p>
+            </div>
+        </section>
+
+        <!-- Steuerungsleiste: Quellen-Pills, Anti-Paywall-Status, Sortierung & Ansicht -->
+        <div class="bg-white dark:bg-editorial-darkCard rounded-2xl border border-slate-200 dark:border-editorial-darkBorder p-3.5 mb-6 shadow-2xs space-y-3">
+            
+            <!-- Obere Zeile: Anti-Paywall Schutz-Badge & Sortierung/Ansicht -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                
+                <!-- Anti-Paywall Status & Toggle -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="togglePaywallFilter()" id="btn-paywall-filter" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70" title="Filtert SPIEGEL+, RP+, SZ+, FAZ+, Z+, WELT+, BILDplus und Abo-Links automatisch aus">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 dark:text-emerald-400" id="paywall-shield-icon"></i>
+                        <span id="paywall-filter-label">Nur freie Artikel (Ohne Plus/Abo)</span>
+                    </button>
+                    <span id="blocked-paywall-badge" class="hidden sm:inline-block text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">
+                        0 Plus-Inhalte blockiert
+                    </span>
+                </div>
+
+                <!-- Sortierung & Layout-Umschalter -->
+                <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
+                    
+                    <!-- Trefferanzahl -->
+                    <span id="results-counter" class="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1">
+                        0 Meldungen
+                    </span>
+
+                    <!-- Sortier-Dropdown -->
+                    <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl">
+                        <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 text-slate-500"></i>
+                        <label for="sort-select" class="text-xs font-medium text-slate-500 dark:text-slate-400 hidden sm:inline">Sortieren:</label>
+                        <select id="sort-select" onchange="handleSortChange(this.value)" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer">
+                            <option value="newest" class="dark:bg-slate-800">Neueste zuerst</option>
+                            <option value="priority" class="dark:bg-slate-800">Relevanz & Eilmeldungen</option>
+                            <option value="local_first" class="dark:bg-slate-800">Lokal (Umkreis) zuerst</option>
+                            <option value="national_first" class="dark:bg-slate-800">Überregional zuerst</option>
+                            <option value="source" class="dark:bg-slate-800">Nach Quelle (A–Z)</option>
+                            <option value="oldest" class="dark:bg-slate-800">Älteste zuerst</option>
+                            <option value="alpha" class="dark:bg-slate-800">Alphabetisch (Schlagzeile)</option>
+                        </select>
+                    </div>
+
+                    <!-- Ansichtsmodus: Karten vs. Kompakt-Ticker -->
+                    <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl" role="group" aria-label="Ansicht wählen">
+                        <button onclick="setViewMode('grid')" id="view-grid-btn" class="p-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs transition cursor-pointer" title="Kartenansicht">
+                            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="setViewMode('list')" id="view-list-btn" class="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer" title="Kompakter Newsticker">
+                            <i data-lucide="list" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orts-Auswahl (Umkreis & Kreise) -->
+            <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 shrink-0 mr-1 flex items-center gap-1">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>Ort:
+                </span>
+                <div id="place-filter-pills" class="flex items-center gap-1.5">
+                    <!-- Wird per JS befüllt -->
+                </div>
+            </div>
+
+            <!-- Untere Zeile: Horizontale Quellen-Pills -->
+            <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 shrink-0 mr-1">Portal:</span>
+                <div id="source-filter-pills" class="flex items-center gap-1.5">
+                    <!-- Dynamische Quellen-Buttons -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Ladeanzeige beim Abrufen von Live-Feeds -->
+        <div id="loading-bar" class="hidden mb-6 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 text-blue-800 dark:text-blue-200 px-4 py-3 rounded-2xl flex items-center justify-between text-sm">
+            <div class="flex items-center gap-3">
+                <div class="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
+                <span id="loading-progress-text">Lade Live-Feeds (0/22 Portale)...</span>
+            </div>
+            <span class="text-xs opacity-75 hidden sm:inline">Live-Sync & Paywall-Prüfung</span>
+        </div>
+
+        <!-- Nachrichten-Container -->
+        <div id="news-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Artikel werden hier gerendert -->
+        </div>
+
+        <!-- Leer-Zustand (Keine Treffer) -->
+        <div id="empty-state" class="hidden text-center py-16 px-4 bg-white dark:bg-editorial-darkCard rounded-2xl border border-slate-200 dark:border-editorial-darkBorder">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="search-x" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Keine passenden freien Nachrichten gefunden</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-5">
+                Für die aktuelle Auswahl aus Ort, Kategorie, Portal und Suche gibt es keine frei lesbaren Meldungen. Falls alles leer bleibt, sind die Feeds gerade nicht erreichbar: unter „Quellen“ siehst du, welche laden.
+            </p>
+            <button onclick="resetAllFilters()" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-medium transition cursor-pointer">
+                Alle Filter zurücksetzen
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-editorial-darkCard border-t border-slate-200 dark:border-editorial-darkBorder mt-12 py-8 px-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <div>
+                <span class="font-serif font-bold text-slate-800 dark:text-slate-200 text-sm">UNIVERSAL NEWS</span>
+                <span class="mx-2">•</span>
+                <span>Freie & gefilterte deutsche Portale plus lokale Nachrichten aus Willich, Kaarst, Meerbusch, Düsseldorf, Neuss, Krefeld, Viersen, Tönisvorst, Kempen und Mönchengladbach.</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="markAllAsRead()" class="hover:text-slate-800 dark:hover:text-slate-200 underline cursor-pointer">Alle als gelesen markieren</button>
+                <button onclick="openSourcesModal()" class="hover:text-slate-800 dark:hover:text-slate-200 underline cursor-pointer">Quellen & Filter verwalten</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: ARTIKEL-LESEANSICHT (VORSCHAU)                               -->
+    <!-- ===================================================================== -->
+    <div id="article-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs transition-opacity" onclick="closeModalOnBackdrop(event, 'article-modal')">
+        <div class="bg-white dark:bg-editorial-darkCard border border-slate-200 dark:border-editorial-darkBorder rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2 flex-wrap" id="modal-badges">
+                    <!-- Quelle & Region Badges -->
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="modal-bookmark-btn" onclick="toggleModalBookmark()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition cursor-pointer" title="Auf Merkliste speichern">
+                        <i data-lucide="bookmark" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="copyArticleLink()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition cursor-pointer" title="Link kopieren">
+                        <i data-lucide="share-2" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="closeArticleModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition cursor-pointer" title="Schließen">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Content -->
+            <div class="p-6 overflow-y-auto space-y-4">
+                <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                    <span id="modal-date">Datum</span>
+                    <span>•</span>
+                    <span id="modal-category" class="font-medium text-slate-700 dark:text-slate-300">Kategorie</span>
+                </div>
+
+                <h2 id="modal-title" class="font-serif text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-snug">
+                    Artikeltitel
+                </h2>
+
+                <div id="modal-image-wrapper" class="hidden rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 max-h-64">
+                    <img id="modal-image" src="" alt="Artikelbild" class="w-full h-full object-cover" onerror="this.parentElement.classList.add('hidden')">
+                </div>
+
+                <p id="modal-summary" class="text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+                    Zusammenfassung des Artikels...
+                </p>
+
+                <div id="modal-fulltext" class="space-y-3.5"></div>
+                <div id="modal-fulltext-status" class="text-xs text-slate-500 dark:text-slate-400"></div>
+
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between gap-3">
+                    <span>Quelle des Artikels</span>
+                    <span id="modal-domain" class="font-mono text-slate-600 dark:text-slate-300 truncate">quelle.de</span>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                <button onclick="closeArticleModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                    Schließen
+                </button>
+                <a id="modal-external-link" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition">
+                    <span>Original beim Verlag</span>
+                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: QUELLEN & RSS-FEEDS VERWALTEN                                -->
+    <!-- ===================================================================== -->
+    <div id="sources-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs" onclick="closeModalOnBackdrop(event, 'sources-modal')">
+        <div class="bg-white dark:bg-editorial-darkCard border border-slate-200 dark:border-editorial-darkBorder rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i data-lucide="rss" class="w-5 h-5 text-red-600"></i>
+                        Nachrichten-Portale & Anti-Paywall-Einstellungen
+                    </h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Wähle aus über 20 Portalen. Plus-/Abo-Artikel (RP+, SPIEGEL+, SZ+, FAZ+, Z+) werden automatisch herausgefiltert.</p>
+                </div>
+                <button onclick="closeSourcesModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6">
+                
+                <!-- Schnell-Auswahl & Paywall-Steuerung -->
+                <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="applySourcePreset('all')" class="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold cursor-pointer">
+                            Alle Portale aktivieren
+                        </button>
+                        <button onclick="applySourcePreset('free_only')" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer">
+                            Nur 100% kostenlose Portale (ohne Abo-Modelle)
+                        </button>
+                        <button onclick="applySourcePreset('local_only')" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold cursor-pointer">
+                            Nur Lokal (Umkreis)
+                        </button>
+                    </div>
+                    <button onclick="resetDefaultSources()" class="text-xs text-red-600 dark:text-red-400 hover:underline font-medium cursor-pointer">
+                        Standard wiederherstellen
+                    </button>
+                </div>
+
+                <!-- Neuen RSS-Feed hinzufügen -->
+                <form onsubmit="addCustomFeed(event)" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Eigenen RSS-Feed hinzufügen</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="text" id="custom-feed-name" placeholder="Name (z.B. Westdeutsche Zeitung)" required class="px-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-red-600">
+                        <select id="custom-feed-scope" class="px-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-red-600">
+                            <option value="Lokal">Lokal / Regional</option>
+                            <option value="Überregional">Überregional / Bund</option>
+                        </select>
+                        <select id="custom-feed-place" class="px-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-red-600">
+                            <option value="">Ort automatisch erkennen</option>
+                        </select>
+                        <select id="custom-feed-category" class="px-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-red-600">
+                            <option value="Politik">Politik</option>
+                            <option value="Wirtschaft">Wirtschaft</option>
+                            <option value="Technologie">Technologie</option>
+                            <option value="Blaulicht">Blaulicht</option>
+                            <option value="Sport">Sport</option>
+                            <option value="Kultur">Kultur</option>
+                        </select>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="url" id="custom-feed-url" placeholder="https://beispiel.de/rss.xml" required class="flex-1 px-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-red-600">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-semibold transition shrink-0 cursor-pointer">
+                            Hinzufügen
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Gruppierte Liste aller Quellen -->
+                <div id="sources-list-container" class="space-y-6">
+                    <!-- Wird per JS gruppiert gerendert -->
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <span class="text-xs text-slate-500 dark:text-slate-400">
+                    Plus-Filter ist <strong id="modal-filter-status-text" class="text-emerald-600 dark:text-emerald-400">AKTIV</strong>
+                </span>
+                <button onclick="closeSourcesModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold cursor-pointer">
+                    Fertig
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: WETTER STUNDE FÜR STUNDE                                     -->
+    <!-- ===================================================================== -->
+    <div id="weather-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs" onclick="closeModalOnBackdrop(event, 'weather-modal')">
+        <div class="bg-white dark:bg-editorial-darkCard border border-slate-200 dark:border-editorial-darkBorder rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                <h3 id="weather-modal-title" class="text-base font-bold text-slate-900 dark:text-white">Wetter im Tagesverlauf</h3>
+                <button onclick="closeWeatherModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer" title="Schließen">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="overflow-auto p-3">
+                <table class="w-full text-center border-collapse">
+                    <thead>
+                        <tr class="text-[10px] uppercase text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60">
+                            <th class="py-2 px-1">Zeit</th><th class="py-2 px-1">Wetter</th><th class="py-2 px-1">Temp</th><th class="py-2 px-1">Gefühlt</th><th class="py-2 px-1">Wind</th><th class="py-2 px-1">Böen</th><th class="py-2 px-1">Richtung</th><th class="py-2 px-1">Regen</th><th class="py-2 px-1">H%</th>
+                        </tr>
+                    </thead>
+                    <tbody id="weather-hourly-list" class="text-xs text-slate-800 dark:text-slate-200"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Benachrichtigung (statt alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIK (VOLLSTÄNDIG & BEREINIGT)                            -->
+    <!-- ===================================================================== -->
+    <script>
+        // ---------------------------------------------------------------------
+        // 0. ORTE & KREISE (UMKREIS)
+        // ---------------------------------------------------------------------
+        const PLACES = [
+            { id: 'willich', name: 'Willich', type: 'Stadt', kreis: 'kreis_viersen', terms: ['Willich', 'Anrath', 'Schiefbahn', 'Neersen', 'Münchheide'], query: 'Willich' },
+            { id: 'kaarst', name: 'Kaarst', type: 'Stadt', kreis: 'rhein_kreis_neuss', terms: ['Kaarst', 'Büttgen', 'Holzbüttgen'], query: 'Kaarst' },
+            { id: 'meerbusch', name: 'Meerbusch', type: 'Stadt', kreis: 'rhein_kreis_neuss', terms: ['Meerbusch', 'Osterath', 'Lank-Latum', 'Strümp'], query: 'Meerbusch' },
+            { id: 'duesseldorf', name: 'Düsseldorf', type: 'Stadt', kreis: null, terms: ['Düsseldorf'], query: 'Düsseldorf' },
+            { id: 'neuss', name: 'Neuss', type: 'Stadt', kreis: 'rhein_kreis_neuss', terms: ['Neuss'], query: 'Neuss' },
+            { id: 'krefeld', name: 'Krefeld', type: 'Stadt', kreis: null, terms: ['Krefeld'], query: 'Krefeld' },
+            { id: 'viersen', name: 'Viersen', type: 'Stadt', kreis: 'kreis_viersen', terms: ['Viersen', 'Süchteln', 'Dülken'], query: 'Viersen' },
+            { id: 'tonisvorst', name: 'Tönisvorst', type: 'Stadt', kreis: 'kreis_viersen', terms: ['Tönisvorst', 'St. Tönis'], query: 'Tönisvorst' },
+            { id: 'kempen', name: 'Kempen', type: 'Stadt', kreis: 'kreis_viersen', terms: ['Kempen', 'Tönisberg'], query: 'Kempen' },
+            { id: 'moenchengladbach', name: 'Mönchengladbach', type: 'Stadt', kreis: null, terms: ['Mönchengladbach', 'Rheydt'], query: 'Mönchengladbach' },
+            { id: 'kreis_viersen', name: 'Kreis Viersen', type: 'Kreis', kreis: null, isKreis: true, terms: ['Kreis Viersen', 'Kreises Viersen', 'Nettetal', 'Grefrath', 'Schwalmtal', 'Brüggen', 'Niederkrüchten'], query: '"Kreis Viersen" OR Nettetal OR Grefrath OR Schwalmtal OR Brüggen' },
+            { id: 'rhein_kreis_neuss', name: 'Rhein-Kreis Neuss', type: 'Kreis', kreis: null, isKreis: true, terms: ['Rhein-Kreis Neuss', 'Rhein-Kreises Neuss', 'Dormagen', 'Grevenbroich', 'Korschenbroich', 'Jüchen', 'Rommerskirchen'], query: '"Rhein-Kreis Neuss" OR Dormagen OR Grevenbroich OR Korschenbroich' }
+        ];
+
+        PLACES.forEach(pl => {
+            const esc = pl.terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+            pl.regex = new RegExp('(?:^|[^A-Za-zÄÖÜäöüß])(?:' + esc + ')', 'i');
+        });
+
+        function detectPlaces(text, sourcePlaces) {
+            const found = new Set(sourcePlaces || []);
+            const original = ' ' + (text || '');
+            const cleaned = original
+                .replace(/Rhein-Kreis(es)?\s+Neuss/gi, ' RKNEUSS ')
+                .replace(/Kreis(es)?\s+Viersen/gi, ' KREISVIE ');
+            PLACES.forEach(pl => {
+                if (pl.regex.test(pl.isKreis ? original : cleaned)) found.add(pl.id);
+            });
+            PLACES.forEach(pl => {
+                if (found.has(pl.id) && pl.kreis) found.add(pl.kreis);
+            });
+            return Array.from(found);
+        }
+
+        function hashString(str) {
+            let h = 5381;
+            for (let i = 0; i < str.length; i++) {
+                h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+            }
+            return (h >>> 0).toString(36);
+        }
+
+        // ---------------------------------------------------------------------
+        // 1. QUELLENLISTE (BUND & WELT, DAZU LOKAL NUR FÜR DEN UMKREIS)
+        // ---------------------------------------------------------------------
+        const DEFAULT_SOURCES = [
+            // --- GRUPPE A: ÜBERREGIONAL (100% KOSTENLOS / ÖRR & FREIE PORTALE) ---
+            {
+                id: 'tagesschau',
+                name: 'Tagesschau.de (ARD)',
+                url: 'https://www.tagesschau.de/xml/rss2/',
+                scope: 'Überregional',
+                group: 'national_free',
+                isCompletelyFree: true,
+                defaultCategory: 'Politik',
+                color: 'bg-blue-700 text-white',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'zdfheute',
+                name: 'ZDFheute',
+                url: 'https://www.zdf.de/rss/zdf/nachrichten',
+                scope: 'Überregional',
+                group: 'national_free',
+                isCompletelyFree: true,
+                defaultCategory: 'Politik',
+                color: 'bg-orange-600 text-white',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'deutschlandfunk',
+                name: 'Deutschlandfunk',
+                url: 'https://www.deutschlandfunk.de/nachrichten-100.rss',
+                scope: 'Überregional',
+                group: 'national_free',
+                isCompletelyFree: true,
+                defaultCategory: 'Politik',
+                color: 'bg-sky-800 text-white',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'ntv',
+                name: 'n-tv.de',
+                url: 'https://www.n-tv.de/rss',
+                scope: 'Überregional',
+                group: 'national_free',
+                isCompletelyFree: true,
+                defaultCategory: 'Politik',
+                color: 'bg-red-700 text-white',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'tonline',
+                name: 't-online Nachrichten',
+                url: 'https://www.t-online.de/feed.rss',
+                scope: 'Überregional',
+                group: 'national_free',
+                isCompletelyFree: true,
+                defaultCategory: 'Politik',
+                color: 'bg-fuchsia-700 text-white',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'golem',
+                name: 'Golem.de (IT)',
+                url: 'https://rss.golem.de/rss.php?feed=RSS2.0',
+                scope: 'Überregional',
+                group: 'national_free',
+                isCompletelyFree: true,
+                defaultCategory: 'Technologie',
+                color: 'bg-amber-700 text-white',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'kicker',
+                name: 'kicker Sportnews',
+                url: 'https://newsfeed.kicker.de/news/aktuell',
+                scope: 'Überregional',
+                group: 'national_free',
+                isCompletelyFree: true,
+                defaultCategory: 'Sport',
+                color: 'bg-rose-700 text-white',
+                enabled: true,
+                custom: false
+            },
+
+            // --- GRUPPE B: ÜBERREGIONAL (MIT AUTOMATISCHEM PLUS-/ABO-FILTER) ---
+            {
+                id: 'spiegel',
+                name: 'DER SPIEGEL (Frei)',
+                url: 'https://www.spiegel.de/schlagzeilen/index.rss',
+                scope: 'Überregional',
+                group: 'national_filtered',
+                isCompletelyFree: false,
+                defaultCategory: 'Politik',
+                color: 'bg-red-600 text-white',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'zeit',
+                name: 'ZEIT ONLINE (Frei)',
+                url: 'https://newsfeed.zeit.de/index',
+                scope: 'Überregional',
+                group: 'national_filtered',
+                isCompletelyFree: false,
+                defaultCategory: 'Politik',
+                color: 'bg-stone-800 text-white dark:bg-stone-700',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'sz',
+                name: 'Süddeutsche Zeitung (Frei)',
+                url: 'https://rss.sueddeutsche.de/rss/Topthemen',
+                scope: 'Überregional',
+                group: 'national_filtered',
+                isCompletelyFree: false,
+                defaultCategory: 'Wirtschaft',
+                color: 'bg-slate-700 text-white',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'faz',
+                name: 'FAZ.NET (Frei)',
+                url: 'https://www.faz.net/rss/aktuell/',
+                scope: 'Überregional',
+                group: 'national_filtered',
+                isCompletelyFree: false,
+                defaultCategory: 'Wirtschaft',
+                color: 'bg-zinc-800 text-white dark:bg-zinc-700',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'handelsblatt',
+                name: 'Handelsblatt (Frei)',
+                url: 'https://www.handelsblatt.com/contentexport/feed/schlagzeilen',
+                scope: 'Überregional',
+                group: 'national_filtered',
+                isCompletelyFree: false,
+                defaultCategory: 'Wirtschaft',
+                color: 'bg-orange-700 text-white',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'heise',
+                name: 'heise online (Frei)',
+                url: 'https://www.heise.de/rss/heise-atom.xml',
+                scope: 'Überregional',
+                group: 'national_filtered',
+                isCompletelyFree: false,
+                defaultCategory: 'Technologie',
+                color: 'bg-indigo-700 text-white',
+                enabled: true,
+                custom: false
+            },
+
+            // --- GRUPPE C: NRW-WEIT (ALS BUND & WELT-ERGÄNZUNG) ---
+            {
+                id: 'wdr',
+                name: 'WDR Aktuell (NRW)',
+                url: 'https://www1.wdr.de/uebersicht-100.feed',
+                scope: 'Überregional',
+                group: 'national_free',
+                isCompletelyFree: true,
+                defaultCategory: 'Politik',
+                color: 'bg-sky-700 text-white',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'land_nrw',
+                name: 'Landesportal NRW',
+                url: 'https://www.land.nrw/rss.xml',
+                scope: 'Überregional',
+                group: 'national_free',
+                isCompletelyFree: true,
+                defaultCategory: 'Politik',
+                color: 'bg-emerald-800 text-white',
+                enabled: true,
+                custom: false
+            },
+
+            // --- GRUPPE D: LOKAL (NUR UMKREIS: ARTIKEL MÜSSEN EINEM ORT ZUGEORDNET WERDEN) ---
+            {
+                id: 'wdr_rheinland',
+                name: 'WDR Rheinland & Niederrhein',
+                url: 'https://www1.wdr.de/nachrichten/rheinland/uebersicht-rheinland-100.feed',
+                scope: 'Lokal',
+                group: 'local',
+                places: [],
+                isCompletelyFree: true,
+                defaultCategory: 'Politik',
+                color: 'bg-blue-800 text-white',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'presseportal_viersen',
+                name: 'Polizei Kreis Viersen',
+                url: 'https://www.presseportal.de/rss/dienststelle_65857.rss2',
+                scope: 'Lokal',
+                group: 'local',
+                places: ['kreis_viersen'],
+                isCompletelyFree: true,
+                defaultCategory: 'Blaulicht',
+                color: 'bg-cyan-800 text-white',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'presseportal_neuss',
+                name: 'Polizei Rhein-Kreis Neuss',
+                url: 'https://www.presseportal.de/rss/dienststelle_65851.rss2',
+                scope: 'Lokal',
+                group: 'local',
+                places: ['rhein_kreis_neuss'],
+                isCompletelyFree: true,
+                defaultCategory: 'Blaulicht',
+                color: 'bg-cyan-700 text-white',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'presseportal_krefeld',
+                name: 'Polizei Krefeld (Blaulicht)',
+                url: 'https://www.presseportal.de/rss/dienststelle_50667.rss2',
+                scope: 'Lokal',
+                group: 'local',
+                places: ['krefeld'],
+                isCompletelyFree: true,
+                defaultCategory: 'Blaulicht',
+                color: 'bg-teal-800 text-white',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'presseportal_mg',
+                name: 'Polizei Mönchengladbach',
+                url: 'https://www.presseportal.de/rss/dienststelle_30127.rss2',
+                scope: 'Lokal',
+                group: 'local',
+                places: ['moenchengladbach'],
+                isCompletelyFree: true,
+                defaultCategory: 'Blaulicht',
+                color: 'bg-teal-700 text-white',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'presseportal_duesseldorf',
+                name: 'Polizei Düsseldorf',
+                url: 'https://www.presseportal.de/rss/dienststelle_13248.rss2',
+                scope: 'Lokal',
+                group: 'local',
+                places: ['duesseldorf'],
+                isCompletelyFree: true,
+                defaultCategory: 'Blaulicht',
+                color: 'bg-sky-800 text-white',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'rp_willich',
+                name: 'RP Online Willich (Ohne RP+)',
+                url: 'https://rp-online.de/nrw/staedte/willich/feed.rss',
+                scope: 'Lokal',
+                group: 'local',
+                places: ['willich'],
+                isCompletelyFree: false,
+                defaultCategory: 'Politik',
+                color: 'bg-emerald-700 text-white',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'rp_krefeld',
+                name: 'RP Online Krefeld (Ohne RP+)',
+                url: 'https://rp-online.de/nrw/staedte/krefeld/feed.rss',
+                scope: 'Lokal',
+                group: 'local',
+                places: ['krefeld'],
+                isCompletelyFree: false,
+                defaultCategory: 'Politik',
+                color: 'bg-green-700 text-white',
+                enabled: true,
+                custom: false
+            },
+            {
+                id: 'rp_mg',
+                name: 'RP Online Mönchengladbach (Ohne RP+)',
+                url: 'https://rp-online.de/nrw/staedte/moenchengladbach/feed.rss',
+                scope: 'Lokal',
+                group: 'local',
+                places: ['moenchengladbach'],
+                isCompletelyFree: false,
+                defaultCategory: 'Politik',
+                color: 'bg-teal-700 text-white',
+                enabled: true,
+                custom: false
+            }
+        ];
+
+        // Orts-Feeds: pro Stadt und Kreis eine Google-News-Suche (Meldungen der letzten 7 Tage)
+        PLACES.forEach(pl => {
+            DEFAULT_SOURCES.push({
+                id: 'gn_' + pl.id,
+                name: 'Google News: ' + pl.name,
+                kind: 'gnews',
+                placeLabel: pl.name,
+                url: 'https://news.google.com/rss/search?q=' + encodeURIComponent(pl.query + ' when:7d') + '&hl=de&gl=DE&ceid=DE:de',
+                scope: 'Lokal',
+                group: 'local_places',
+                places: [pl.id],
+                hidePill: true,
+                limit: 10,
+                isCompletelyFree: true,
+                defaultCategory: 'Politik',
+                color: pl.isKreis ? 'bg-indigo-700 text-white' : 'bg-lime-700 text-white',
+                enabled: true,
+                custom: false
+            });
+        });
+
+        // BILD und EXPRESS: bundesweit bzw. NRW-weit plus je ein Feed für den Umkreis (Google-News-Suche auf die Seite des Verlags)
+        (function () {
+            const placeQuery = PLACES.map(pl => pl.isKreis ? `"${pl.name}"` : pl.name).join(' OR ');
+            const gnUrl = (q) => 'https://news.google.com/rss/search?q=' + encodeURIComponent(q) + '&hl=de&gl=DE&ceid=DE:de';
+            DEFAULT_SOURCES.push(
+                {
+                    id: 'bild_politik',
+                    name: 'BILD.de Politik (Frei)',
+                    url: 'https://www.bild.de/rssfeeds/vw-politik/vw-politik-16728980,dzbildplus=true,sort=1,teaserbildmobil=false,view=rss2.bild.xml',
+                    scope: 'Überregional',
+                    group: 'national_filtered',
+                    isCompletelyFree: false,
+                    defaultCategory: 'Politik',
+                    color: 'bg-red-800 text-white',
+                    enabled: true,
+                    custom: false
+                },
+                {
+                    id: 'gn_express_nrw',
+                    name: 'EXPRESS.de (NRW & Köln)',
+                    kind: 'gnews',
+                    placeLabel: 'EXPRESS.de',
+                    url: gnUrl('site:express.de when:2d'),
+                    scope: 'Überregional',
+                    group: 'national_free',
+                    limit: 15,
+                    isCompletelyFree: true,
+                    defaultCategory: 'Politik',
+                    color: 'bg-orange-700 text-white',
+                    enabled: true,
+                    custom: false
+                },
+                {
+                    id: 'gn_bild_lokal',
+                    name: 'BILD.de im Umkreis',
+                    kind: 'gnews',
+                    placeLabel: 'BILD.de im Umkreis',
+                    url: gnUrl('site:bild.de (' + placeQuery + ') when:14d'),
+                    scope: 'Lokal',
+                    group: 'local',
+                    places: [],
+                    limit: 30,
+                    isCompletelyFree: false,
+                    defaultCategory: 'Blaulicht',
+                    color: 'bg-red-800 text-white',
+                    enabled: true,
+                    custom: false
+                },
+                {
+                    id: 'gn_express_lokal',
+                    name: 'EXPRESS.de im Umkreis',
+                    kind: 'gnews',
+                    placeLabel: 'EXPRESS.de im Umkreis',
+                    url: gnUrl('site:express.de (' + placeQuery + ') when:14d'),
+                    scope: 'Lokal',
+                    group: 'local',
+                    places: [],
+                    limit: 30,
+                    isCompletelyFree: false,
+                    defaultCategory: 'Blaulicht',
+                    color: 'bg-orange-700 text-white',
+                    enabled: true,
+                    custom: false
+                }
+            );
+        })();
+
+        const CATEGORIES = [
+            { id: 'Alle', label: 'Alle Meldungen', icon: 'layers' },
+            { id: 'Lokal', label: 'Lokal (Umkreis)', icon: 'map-pin' },
+            { id: 'Überregional', label: 'Deutschland & Welt', icon: 'globe' },
+            { id: 'Politik', label: 'Politik', icon: 'landmark' },
+            { id: 'Wirtschaft', label: 'Wirtschaft', icon: 'trending-up' },
+            { id: 'Technologie', label: 'Digital & IT', icon: 'cpu' },
+            { id: 'Blaulicht', label: 'Blaulicht & Polizei', icon: 'siren' },
+            { id: 'Sport', label: 'Sport', icon: 'trophy' },
+            { id: 'Kultur', label: 'Kultur', icon: 'book-open' }
+        ];
+
+        // ---------------------------------------------------------------------
+        // 2. ANTI-PAYWALL / PLUS-ERKENNUNG (STRIKTER FILTER)
+        // ---------------------------------------------------------------------
+        function detectPaywall(title = '', summary = '', link = '', rawCategories = []) {
+            const combinedText = `${title} ${summary}`.toLowerCase();
+            const lowerTitle = title.toLowerCase();
+            const lowerLink = link.toLowerCase();
+
+            const plusPatterns = [
+                /\bspiegel\s*\+/i,
+                /\brp\s*\+/i,
+                /\bsz\s*\+/i,
+                /\bsz\s*plus\b/i,
+                /\bfaz\s*\+/i,
+                /\bz\s*\+/i,
+                /\bwelt\s*\+/i,
+                /\bbild\s*plus\b/i,
+                /\bheise\s*\+/i,
+                /\bhandelsblatt\s*\+/i,
+                /\bwiwo\s*\+/i,
+                /\btagesspiegel\s*\+/i,
+                /\bmopo\s*\+/i,
+                /\babendblatt\s*\+/i,
+                /\bwaz\s*\+/i,
+                /\bnrz\s*\+/i,
+                /\brnd\s*\+/i,
+                /\bnoz\s*\+/i,
+                /\[plus\]/i,
+                /\(plus\)/i,
+                /🔒/,
+                /exklusiv für abonnenten/i,
+                /nur für abonnenten/i,
+                /dieser artikel ist kostenpflichtig/i,
+                /jetzt weiterlesen mit .*\+/i,
+                /abo-inhalt/i,
+                /bezahlartikel/i
+            ];
+
+            if (plusPatterns.some(regex => regex.test(combinedText))) {
+                return true;
+            }
+
+            if (/^(\+\s+|plus:\s*)/i.test(lowerTitle.trim())) {
+                return true;
+            }
+
+            const urlPaywallPatterns = [
+                '/plus/',
+                '-plus-',
+                '/abo/',
+                '/paywall/',
+                'rp-plus',
+                'spiegel-plus',
+                'sz-plus',
+                'faz-plus',
+                'zeit-plus',
+                'heise-plus',
+                'bild-plus',
+                'welt-plus'
+            ];
+
+            if (urlPaywallPatterns.some(pattern => lowerLink.includes(pattern))) {
+                return true;
+            }
+
+            if (Array.isArray(rawCategories)) {
+                const catJoined = rawCategories.join(' ').toLowerCase();
+                if (/\b(plus|paid|paywall|subscription|abonnenten|premium)\b/.test(catJoined)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // ---------------------------------------------------------------------
+        // 3. FALLBACK-DATENSATZ (SOFORTIGE DARSTELLUNG BEIM START & OFFLINE-SCHUTZ)
+        // ---------------------------------------------------------------------
+        function loadFeedCache() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem('un_feed_cache'));
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveFeedCache(cache) {
+            try {
+                localStorage.setItem('un_feed_cache', JSON.stringify(cache));
+            } catch (e) {
+                console.warn('Zwischenspeicher voll:', e);
+            }
+        }
+
+        function articlesFromCache(enabledIds) {
+            const cache = loadFeedCache();
+            const maxAge = 48 * 60 * 60 * 1000;
+            const out = [];
+            Object.keys(cache).forEach(id => {
+                if (enabledIds && !enabledIds.has(id)) return;
+                const entry = cache[id];
+                if (!entry || Date.now() - entry.ts > maxAge) return;
+                (entry.items || []).forEach(it => out.push(it));
+            });
+            return out;
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. ANWENDUNGSZUSTAND (STATE)
+        // ---------------------------------------------------------------------
+        let state = {
+            sources: [],
+            articles: [],
+            selectedCategory: 'Alle',
+            selectedSource: 'ALL',
+            selectedPlace: 'ALL',
+            weatherOpen: true,
+            sortBy: 'newest',
+            searchQuery: '',
+            viewMode: 'grid', // 'grid' | 'list'
+            hidePaywall: true, // Standardmäßig strikt AKTIV!
+            showBookmarksOnly: false,
+            bookmarks: [],
+            readIds: [],
+            activeModalArticleId: null,
+            lastFetchTimestamp: 0,
+            sourceStatus: {},
+            fetchSessionId: 0
+        };
+
+        // ---------------------------------------------------------------------
+        // 5. INITIALISIERUNG & LOCALSTORAGE
+        // ---------------------------------------------------------------------
+        function initApp() {
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('de-DE', dateOptions);
+
+            if (localStorage.getItem('un_theme') === 'dark' || (!localStorage.getItem('un_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+
+            try {
+                // Version v5 stellt sicher, dass BILD und EXPRESS sofort aktiviert sind
+                const savedVersion = localStorage.getItem('un_sources_version');
+                const savedSources = JSON.parse(localStorage.getItem('un_sources'));
+                if (savedVersion === 'v6' && Array.isArray(savedSources) && savedSources.length > 0) {
+                    state.sources = savedSources;
+                } else {
+                    const customOnes = Array.isArray(savedSources)
+                        ? savedSources.filter(s => s.custom).map(s => ({ ...s, enabled: true }))
+                        : [];
+                    state.sources = [
+                        ...DEFAULT_SOURCES.map(s => ({ ...s, enabled: true })),
+                        ...customOnes
+                    ];
+                    localStorage.setItem('un_sources_version', 'v6');
+                    localStorage.setItem('un_sources', JSON.stringify(state.sources));
+                }
+
+                const savedBookmarks = JSON.parse(localStorage.getItem('un_bookmarks'));
+                state.bookmarks = Array.isArray(savedBookmarks) ? savedBookmarks : [];
+
+                const savedRead = JSON.parse(localStorage.getItem('un_read'));
+                state.readIds = Array.isArray(savedRead) ? savedRead : [];
+
+                const savedSort = localStorage.getItem('un_sort');
+                if (savedSort) {
+                    state.sortBy = savedSort;
+                    document.getElementById('sort-select').value = savedSort;
+                }
+
+                const savedView = localStorage.getItem('un_view');
+                if (savedView === 'list' || savedView === 'grid') {
+                    state.viewMode = savedView;
+                }
+
+                const savedPlace = localStorage.getItem('un_place');
+                if (savedPlace === 'ALL' || PLACES.some(pl => pl.id === savedPlace)) {
+                    state.selectedPlace = savedPlace;
+                }
+
+                const savedPaywallPref = localStorage.getItem('un_hide_paywall');
+                if (savedPaywallPref !== null) {
+                    state.hidePaywall = savedPaywallPref === 'true';
+                }
+            } catch (e) {
+                console.warn('Fehler beim Laden aus localStorage:', e);
+                state.sources = DEFAULT_SOURCES.map(s => ({ ...s, enabled: true }));
+            }
+
+            // Sofortige Erstbefüllung, damit die Seite direkt Inhalte zeigt
+            state.articles = articlesFromCache(new Set(state.sources.filter(x => x.enabled).map(x => x.id)));
+
+            const customPlaceSelect = document.getElementById('custom-feed-place');
+            PLACES.forEach(pl => {
+                const opt = document.createElement('option');
+                opt.value = pl.id;
+                opt.textContent = pl.name;
+                customPlaceSelect.appendChild(opt);
+            });
+
+            updateViewButtonsUI();
+            updatePaywallButtonUI();
+            renderCategoryTabs();
+            renderPlacePills();
+            renderSourcePills();
+            updateBookmarkBadge();
+            updateActiveSourcesBadge();
+            renderNews();
+            lucide.createIcons();
+
+            initWeather();
+
+            // Sofortiger paralleler Live-Abruf aller Portale beim Aufrufen der Seite
+            refreshAllFeeds(false);
+
+            // Automatische Aktualisierung alle 5 Minuten & beim Zurückkehren zum Tab
+            setInterval(() => {
+                if (!document.hidden) {
+                    refreshAllFeeds(false);
+                }
+            }, 5 * 60 * 1000);
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && Date.now() - state.lastFetchTimestamp > 3 * 60 * 1000) {
+                    refreshAllFeeds(false);
+                }
+            });
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('un_sources', JSON.stringify(state.sources));
+                localStorage.setItem('un_sources_version', 'v6');
+                localStorage.setItem('un_bookmarks', JSON.stringify(state.bookmarks));
+                localStorage.setItem('un_read', JSON.stringify(state.readIds));
+                localStorage.setItem('un_sort', state.sortBy);
+                localStorage.setItem('un_view', state.viewMode);
+                localStorage.setItem('un_hide_paywall', String(state.hidePaywall));
+                localStorage.setItem('un_place', state.selectedPlace);
+            } catch (e) {
+                console.warn('Speichern fehlgeschlagen:', e);
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. MULTI-PROXY RSS & ATOM PARSER (PROGRESSIVER LIVE-ABRUF)
+        // ---------------------------------------------------------------------
+        function parseXmlFeed(xmlText, source) {
+            if (!xmlText || typeof xmlText !== 'string') return [];
+            const trimmed = xmlText.trim();
+            if (!trimmed.startsWith('<')) return [];
+
+            const parser = new DOMParser();
+            const xml = parser.parseFromString(trimmed, 'text/xml');
+            if (xml.querySelector('parsererror')) return [];
+
+            const items = Array.from(xml.querySelectorAll('item, entry')).slice(0, source.limit || 8);
+            if (items.length === 0) return [];
+
+            return items.map((node, idx) => {
+                const title = node.querySelector('title')?.textContent || '';
+                const desc = node.querySelector('description, summary, content')?.textContent || '';
+                const linkEl = node.querySelector('link[rel="alternate"]') || node.querySelector('link');
+                const link = linkEl?.getAttribute('href') || linkEl?.textContent || source.url;
+                const pubDate = node.querySelector('pubDate, published, updated')?.textContent || '';
+                const cats = Array.from(node.querySelectorAll('category')).map(c => c.textContent || c.getAttribute('term') || '');
+                const enclosure = node.querySelector('enclosure[url], media\\:content[url]')?.getAttribute('url') || '';
+                const encoded = node.querySelector('content\\:encoded')?.textContent || '';
+
+                return normalizeArticle(source, {
+                    title,
+                    summary: desc,
+                    link: link.trim(),
+                    pubDate,
+                    categories: cats,
+                    content: encoded,
+                    image: enclosure
+                }, idx);
+            });
+        }
+
+        async function fetchSingleFeed(source) {
+            const fetchRes = async (url, ms) => {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), ms);
+                try {
+                    return await fetch(url, { signal: controller.signal });
+                } finally {
+                    clearTimeout(timeoutId);
+                }
+            };
+
+            const viaXmlProxy = (makeUrl) => async () => {
+                const res = await fetchRes(makeUrl(source.url), 9000);
+                if (!res.ok) return [];
+                return parseXmlFeed(await res.text(), source);
+            };
+
+            const strategies = [
+                async () => {
+                    const res = await fetchRes(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(source.url)}`, 8000);
+                    if (!res.ok) return [];
+                    const data = await res.json();
+                    if (data.status !== 'ok' || !Array.isArray(data.items)) return [];
+                    return data.items.slice(0, source.limit || 8).map((item, idx) => normalizeArticle(source, {
+                        title: item.title || '',
+                        summary: item.description || item.content || '',
+                        content: item.content || '',
+                        link: item.link || source.url,
+                        pubDate: item.pubDate,
+                        categories: item.categories || [],
+                        image: item.enclosure?.link || item.thumbnail || ''
+                    }, idx));
+                },
+                viaXmlProxy(u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`),
+                viaXmlProxy(u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`),
+                viaXmlProxy(u => `https://corsproxy.io/?${encodeURIComponent(u)}`)
+            ];
+
+            let order = strategies.map((_, i) => i);
+            try {
+                const pref = Number(sessionStorage.getItem('un_pref_strategy'));
+                if (Number.isInteger(pref) && pref >= 0 && pref < strategies.length) {
+                    order = [pref, ...order.filter(i => i !== pref)];
+                }
+            } catch (e) {}
+
+            for (const i of order) {
+                try {
+                    const items = await strategies[i]();
+                    if (items && items.length > 0) {
+                        try { sessionStorage.setItem('un_pref_strategy', String(i)); } catch (e) {}
+                        return items;
+                    }
+                } catch (e) {}
+            }
+            return [];
+        }
+
+        function normalizeArticle(source, raw, idx) {
+            let cleanTitle = stripHtml(raw.title || 'Ohne Titel');
+            let cleanSummary = stripHtml(raw.summary || '').trim();
+            let publisher = '';
+            if (source.kind === 'gnews') {
+                const cut = cleanTitle.lastIndexOf(' - ');
+                if (cut > 10) {
+                    publisher = cleanTitle.slice(cut + 3).trim();
+                    cleanTitle = cleanTitle.slice(0, cut).trim();
+                }
+                cleanSummary = `Meldung von ${publisher || 'Google News'} (Google News: ${source.placeLabel}). Die Vorschau zeigt nur die Schlagzeile, den ganzen Artikel liest du beim Verlag.`;
+            }
+            const isPaywall = detectPaywall(cleanTitle, cleanSummary, raw.link, raw.categories);
+            const detectedCat = detectCategory(`${cleanTitle} ${cleanSummary}`, source.defaultCategory);
+
+            let pubTime = raw.pubDate ? new Date(raw.pubDate.replace(' ', 'T')).getTime() : NaN;
+            if (isNaN(pubTime)) {
+                pubTime = raw.pubDate ? Date.parse(raw.pubDate) : NaN;
+            }
+            if (isNaN(pubTime)) {
+                pubTime = Date.now() - idx * 600000;
+            }
+
+            return {
+                id: `${source.id}-${hashString(raw.link || cleanTitle)}`,
+                sourceId: source.id,
+                sourceName: publisher || source.name,
+                sourceColor: source.color || 'bg-slate-700 text-white',
+                scope: source.scope,
+                places: detectPlaces(source.kind === 'gnews' ? cleanTitle : `${cleanTitle} ${cleanSummary}`, source.places),
+                openPlace: source.custom === true,
+                category: detectedCat,
+                isBreaking: /eilmeldung|breaking news|\+\+\+\s*eil/i.test(cleanTitle),
+                isPaywall,
+                title: cleanTitle,
+                summary: cleanSummary || 'Keine weitere Vorschau verfügbar. Der vollständige Text wird beim Öffnen des Artikels geladen.',
+                fullText: source.kind === 'gnews' ? null : htmlToBlocks(raw.content),
+                link: raw.link || source.url,
+                timestamp: pubTime,
+                image: raw.image || ''
+            };
+        }
+
+        async function refreshAllFeeds(isManual = false) {
+            if (isManual) loadWeatherPanel(true);
+            const sessionId = ++state.fetchSessionId;
+            const loadingBar = document.getElementById('loading-bar');
+            const progressText = document.getElementById('loading-progress-text');
+            const refreshIcon = document.getElementById('refresh-icon');
+            const statusText = document.getElementById('feed-status-text');
+
+            const enabledSources = state.sources.filter(s => s.enabled);
+            const totalSources = enabledSources.length;
+
+            loadingBar.classList.remove('hidden');
+            refreshIcon.classList.add('animate-spin');
+            statusText.textContent = `Lade Live-Feeds (0/${totalSources} Portale)...`;
+            progressText.textContent = `Lade Live-Feeds (0/${totalSources} Portale)...`;
+
+            let completedCount = 0;
+            let liveSuccessCount = 0;
+            let liveArticles = [];
+            const seenTitlePrefixes = new Map();
+            const feedCache = loadFeedCache();
+            const maxCacheAge = 48 * 60 * 60 * 1000;
+            Object.keys(feedCache).forEach(id => {
+                if (!feedCache[id] || Date.now() - feedCache[id].ts > maxCacheAge) delete feedCache[id];
+            });
+
+            const mergeAndRender = () => {
+                const merged = [...liveArticles];
+
+                // Quellen ohne frischen Treffer zeigen ihre zuletzt gespeicherten Meldungen
+                const liveSourceIds = new Set(liveArticles.map(a => a.sourceId));
+                enabledSources.forEach(src => {
+                    if (liveSourceIds.has(src.id)) return;
+                    ((feedCache[src.id] || {}).items || []).forEach(cachedItem => {
+                        const sig = cachedItem.title.toLowerCase().slice(0, 42);
+                        if (!seenTitlePrefixes.has(sig)) {
+                            seenTitlePrefixes.set(sig, cachedItem);
+                            merged.push(cachedItem);
+                        }
+                    });
+                });
+
+                // Gemerkte Artikel erhalten
+                state.bookmarks.forEach(bm => {
+                    if (!merged.some(m => m.id === bm.id)) {
+                        merged.push(bm);
+                    }
+                });
+
+                state.articles = merged;
+                renderNews();
+            };
+
+            const worker = async (src) => {
+                const items = await fetchSingleFeed(src);
+                if (sessionId !== state.fetchSessionId) return;
+
+                completedCount++;
+                state.sourceStatus[src.id] = { ok: items.length > 0, count: items.length };
+                if (items.length > 0) {
+                    liveSuccessCount++;
+                    feedCache[src.id] = {
+                        ts: Date.now(),
+                        items: items.map(it => ({ ...it, summary: (it.summary || '').slice(0, 500), fullText: null }))
+                    };
+                    items.forEach(item => {
+                        const sig = item.title.toLowerCase().slice(0, 42);
+                        const existing = seenTitlePrefixes.get(sig);
+                        if (existing) {
+                            existing.places = Array.from(new Set([...(existing.places || []), ...(item.places || [])]));
+                        } else {
+                            seenTitlePrefixes.set(sig, item);
+                            liveArticles.push(item);
+                        }
+                    });
+                    // Progressives Echtzeit-Rendering, sobald neue Live-Feeds eintreffen
+                    mergeAndRender();
+                }
+
+                statusText.textContent = `Lade Live-Feeds (${completedCount}/${totalSources} Portale)...`;
+                progressText.textContent = `Lade Live-Feeds (${completedCount}/${totalSources} Portale) — ${src.name.replace(' (Ohne RP+)', '').replace(' (Frei)', '')}`;
+            };
+
+            const queue = [...enabledSources];
+            await Promise.all(Array.from({ length: 6 }, async () => {
+                while (queue.length > 0) {
+                    await worker(queue.shift());
+                }
+            }));
+
+            if (sessionId !== state.fetchSessionId) return;
+
+            saveFeedCache(feedCache);
+            mergeAndRender();
+            state.lastFetchTimestamp = Date.now();
+
+            loadingBar.classList.add('hidden');
+            refreshIcon.classList.remove('animate-spin');
+
+            const nowStr = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('last-updated').textContent = `Stand: ${nowStr} Uhr`;
+
+            const freeCount = state.articles.filter(a => !a.isPaywall).length;
+            const blockedCount = state.articles.filter(a => a.isPaywall).length;
+
+            if (liveSuccessCount > 0) {
+                statusText.textContent = `${liveSuccessCount}/${totalSources} Live-Portale aktiv (${blockedCount} Plus-Artikel gefiltert)`;
+                if (isManual) showToast(`${freeCount} freie Meldungen geladen (${blockedCount} Plus-Inhalte ausgeblendet).`);
+            } else {
+                statusText.textContent = `Redaktions-Archiv aktiv (${blockedCount} Plus-Artikel gefiltert)`;
+                if (isManual) showToast('Nachrichtenstand aktualisiert.');
+            }
+        }
+
+        function stripHtml(html) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = html;
+            return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+        }
+
+        function detectCategory(text, fallbackCat) {
+            const t = text.toLowerCase();
+            if (/pol-vie|pol-kr|polizei|feuerwehr|unfall|einbruch|diebstahl|fahndung|blaulicht|festnahme|brand/.test(t)) return 'Blaulicht';
+            if (/bundesliga|fußball|champions league|trainer|tor|olympia|sport|tennis|formel 1|dfb/.test(t)) return 'Sport';
+            if (/aktie|dax|inflation|wirtschaft|unternehmen|konjunktur|ezb|tarif|handel|energie|verbraucher/.test(t)) return 'Wirtschaft';
+            if (/ki|künstliche intelligenz|software|cyber|apple|google|microsoft|digital|smartphone|tech|linux|windows/.test(t)) return 'Technologie';
+            if (/theater|museum|kino|film|buch|musik|konzert|festival|ausstellung|kultur|schloss neersen/.test(t)) return 'Kultur';
+            if (/bundestag|regierung|kanzler|minister|wahl|eu|gesetz|partei|stadtrat|kommune/.test(t)) return 'Politik';
+            return fallbackCat || 'Politik';
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. FILTERUNG & SORTIERUNG (INKL. ANTI-PAYWALL-LOGIK)
+        // ---------------------------------------------------------------------
+        function getFilteredAndSortedArticles() {
+            const enabledSourceIds = new Set(state.sources.filter(s => s.enabled).map(s => s.id));
+            let blockedByPaywallCount = 0;
+
+            let list = state.articles.filter(article => {
+                if (state.showBookmarksOnly) {
+                    return state.bookmarks.some(b => b.id === article.id);
+                }
+
+                if (!enabledSourceIds.has(article.sourceId)) return false;
+
+                if (state.selectedSource !== 'ALL' && article.sourceId !== state.selectedSource) {
+                    return false;
+                }
+
+                if (article.scope === 'Lokal') {
+                    const articlePlaces = article.places || [];
+                    if (state.selectedPlace === 'ALL') {
+                        if (articlePlaces.length === 0 && !article.openPlace) return false;
+                    } else if (!articlePlaces.includes(state.selectedPlace)) {
+                        return false;
+                    }
+                }
+
+                if (state.selectedCategory !== 'Alle') {
+                    if (state.selectedCategory === 'Lokal' || state.selectedCategory === 'Überregional') {
+                        if (article.scope !== state.selectedCategory) return false;
+                    } else {
+                        if (article.category !== state.selectedCategory) return false;
+                    }
+                }
+
+                if (state.searchQuery.trim() !== '') {
+                    const q = state.searchQuery.toLowerCase().trim();
+                    const matchTitle = article.title.toLowerCase().includes(q);
+                    const matchSummary = article.summary.toLowerCase().includes(q);
+                    const matchSource = article.sourceName.toLowerCase().includes(q);
+                    const matchCat = article.category.toLowerCase().includes(q);
+                    if (!matchTitle && !matchSummary && !matchSource && !matchCat) return false;
+                }
+
+                if (article.isPaywall) {
+                    blockedByPaywallCount++;
+                    if (state.hidePaywall) {
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+
+            const blockedBadge = document.getElementById('blocked-paywall-badge');
+            if (blockedBadge) {
+                blockedBadge.textContent = state.hidePaywall
+                    ? `${blockedByPaywallCount} Plus-Inhalte ausgeblendet`
+                    : `${blockedByPaywallCount} Plus-Inhalte sichtbar`;
+            }
+
+            list.sort((a, b) => {
+                switch (state.sortBy) {
+                    case 'newest':
+                        return b.timestamp - a.timestamp;
+                    case 'oldest':
+                        return a.timestamp - b.timestamp;
+                    case 'priority':
+                        if (a.isBreaking !== b.isBreaking) return a.isBreaking ? -1 : 1;
+                        return b.timestamp - a.timestamp;
+                    case 'local_first':
+                        if (a.scope !== b.scope) return a.scope === 'Lokal' ? -1 : 1;
+                        return b.timestamp - a.timestamp;
+                    case 'national_first':
+                        if (a.scope !== b.scope) return a.scope === 'Überregional' ? -1 : 1;
+                        return b.timestamp - a.timestamp;
+                    case 'source': {
+                        const srcCmp = a.sourceName.localeCompare(b.sourceName, 'de');
+                        return srcCmp !== 0 ? srcCmp : b.timestamp - a.timestamp;
+                    }
+                    case 'alpha':
+                        return a.title.localeCompare(b.title, 'de');
+                    default:
+                        return b.timestamp - a.timestamp;
+                }
+            });
+
+            return list;
+        }
+
+        // ---------------------------------------------------------------------
+        // 8. RENDERING DER UI-KOMPONENTEN
+        // ---------------------------------------------------------------------
+        function renderCategoryTabs() {
+            const container = document.getElementById('category-tabs');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = !state.showBookmarksOnly && state.selectedCategory === cat.id;
+                const activeClasses = isActive
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-semibold shadow-2xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium';
+
+                return `
+                    <button data-active="${isActive ? '1' : '0'}" onclick="selectCategory('${cat.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition shrink-0 cursor-pointer ${activeClasses}">
+                        <i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i>
+                        <span>${cat.label}</span>
+                    </button>
+                `;
+            }).join('');
+            lucide.createIcons();
+            const activeTab = container.querySelector('[data-active="1"]');
+            if (activeTab) {
+                container.scrollLeft = Math.max(0, activeTab.offsetLeft - container.offsetLeft - 12);
+            }
+        }
+
+        function renderSourcePills() {
+            const container = document.getElementById('source-filter-pills');
+            const enabledSources = state.sources.filter(s => s.enabled && !s.hidePill);
+
+            const allBtnClass = state.selectedSource === 'ALL'
+                ? 'bg-red-700 text-white font-semibold'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+
+            let html = `
+                <button onclick="selectSource('ALL')" class="px-2.5 py-1 rounded-lg text-xs transition shrink-0 cursor-pointer ${allBtnClass}">
+                    Alle (${enabledSources.length})
+                </button>
+            `;
+
+            enabledSources.forEach(src => {
+                const isSelected = state.selectedSource === src.id;
+                const cls = isSelected
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-semibold ring-2 ring-red-600/40'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+
+                const shortName = src.name.replace(' (Ohne RP+)', '').replace(' (Frei)', '');
+
+                html += `
+                    <button onclick="selectSource('${src.id}')" class="px-2.5 py-1 rounded-lg text-xs transition shrink-0 cursor-pointer flex items-center gap-1.5 ${cls}">
+                        <span>${shortName}</span>
+                        ${src.scope === 'Lokal' ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" title="Lokales Portal"></span>' : ''}
+                    </button>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function renderNews() {
+            const container = document.getElementById('news-container');
+            const emptyState = document.getElementById('empty-state');
+            const counter = document.getElementById('results-counter');
+
+            const articles = getFilteredAndSortedArticles();
+            counter.textContent = `${articles.length} ${articles.length === 1 ? 'freie Meldung' : 'freie Meldungen'}`;
+
+            // Eilmeldung prüfen (niemals Plus-Artikel als Eilmeldung anzeigen)
+            const breakingArticle = state.articles.find(a => a.isBreaking && (!state.hidePaywall || !a.isPaywall));
+            const banner = document.getElementById('breaking-banner');
+            if (breakingArticle && !state.showBookmarksOnly) {
+                banner.classList.remove('hidden');
+                document.getElementById('breaking-text').textContent = `${breakingArticle.sourceName.replace(' (Ohne RP+)', '').replace(' (Frei)', '')}: ${breakingArticle.title}`;
+                banner.dataset.articleId = breakingArticle.id;
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            if (articles.length === 0) {
+                container.innerHTML = '';
+                container.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            container.classList.remove('hidden');
+
+            if (state.viewMode === 'grid') {
+                container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6';
+                container.innerHTML = articles.map(article => createCardHTML(article)).join('');
+            } else {
+                container.className = 'flex flex-col gap-3';
+                container.innerHTML = articles.map(article => createListRowHTML(article)).join('');
+            }
+
+            lucide.createIcons();
+        }
+
+        function createCardHTML(article) {
+            const isBookmarked = state.bookmarks.some(b => b.id === article.id);
+            const isRead = state.readIds.includes(article.id);
+            const timeAgo = formatRelativeTime(article.timestamp);
+
+            const scopeBadge = article.scope === 'Lokal'
+                ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">Lokal</span>`
+                : `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Bund & Welt</span>`;
+
+            const paywallBadge = article.isPaywall
+                ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 dark:border-amber-700">Abo/Plus</span>`
+                : `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40">Frei</span>`;
+
+            return `
+                <article class="group bg-white dark:bg-editorial-darkCard rounded-2xl border ${article.isBreaking ? 'border-red-500/70 ring-1 ring-red-500/20' : 'border-slate-200 dark:border-editorial-darkBorder'} p-5 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-600 transition-all duration-200 ${isRead ? 'opacity-80' : ''}">
+                    <div>
+                        <!-- Obere Metazeile: Quelle & Region -->
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold tracking-wide ${article.sourceColor}">
+                                    ${article.sourceName.replace(' (Ohne RP+)', '').replace(' (Frei)', '')}
+                                </span>
+                                ${scopeBadge}
+                                ${paywallBadge}
+                            </div>
+                            <button onclick="toggleBookmark(event, '${article.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-amber-500 transition cursor-pointer shrink-0" title="${isBookmarked ? 'Von Merkliste entfernen' : 'Merken'}">
+                                <i data-lucide="bookmark" class="w-4 h-4 ${isBookmarked ? 'fill-amber-500 text-amber-500' : ''}"></i>
+                            </button>
+                        </div>
+
+                        <!-- Kategorie & Zeit -->
+                        <div class="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500 mb-2">
+                            <span class="font-semibold text-red-700 dark:text-red-400">${article.category}</span>
+                            <span>•</span>
+                            <span>${timeAgo}</span>
+                            ${isRead ? '<span class="ml-auto text-[11px] text-slate-400 flex items-center gap-1"><i data-lucide="check" class="w-3 h-3"></i> Gelesen</span>' : ''}
+                        </div>
+
+                        <!-- Schlagzeile -->
+                        <h2 onclick="openArticleModal('${article.id}')" class="font-serif text-lg font-bold text-slate-900 dark:text-white group-hover:text-red-700 dark:group-hover:text-red-400 transition-colors leading-snug mb-2.5 cursor-pointer">
+                            ${article.isBreaking ? '<span class="inline-block mr-1.5 px-1.5 py-0.5 text-[10px] font-sans font-black uppercase bg-red-600 text-white rounded align-middle">Eil</span>' : ''}${article.title}
+                        </h2>
+
+                        <!-- Anreißer -->
+                        <p onclick="openArticleModal('${article.id}')" class="text-sm text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed cursor-pointer">
+                            ${article.summary}
+                        </p>
+                    </div>
+
+                    <!-- Fußzeile der Karte -->
+                    <div class="mt-5 pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+                        <button onclick="openArticleModal('${article.id}')" class="font-semibold text-slate-800 dark:text-slate-200 hover:text-red-700 dark:hover:text-red-400 flex items-center gap-1 transition cursor-pointer">
+                            <span>Artikel lesen</span>
+                            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <a href="${article.link}" target="_blank" rel="noopener noreferrer" onclick="markAsRead('${article.id}')" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center gap-1 transition">
+                            <span>Originalartikel</span>
+                            <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                </article>
+            `;
+        }
+
+        function createListRowHTML(article) {
+            const isBookmarked = state.bookmarks.some(b => b.id === article.id);
+            const isRead = state.readIds.includes(article.id);
+            const timeStr = new Date(article.timestamp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+
+            return `
+                <article class="bg-white dark:bg-editorial-darkCard rounded-xl border ${article.isBreaking ? 'border-red-500/70' : 'border-slate-200 dark:border-editorial-darkBorder'} px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-300 dark:hover:border-slate-600 transition ${isRead ? 'opacity-75' : ''}">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4 flex-1 min-w-0">
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400 w-11">${timeStr}</span>
+                            <span class="px-2 py-0.5 rounded text-[11px] font-bold ${article.sourceColor} truncate max-w-[165px]">
+                                ${article.sourceName.replace(' (Ohne RP+)', '').replace(' (Frei)', '')}
+                            </span>
+                            ${article.scope === 'Lokal' 
+                                ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Lokal</span>' 
+                                : ''}
+                        </div>
+
+                        <h3 onclick="openArticleModal('${article.id}')" class="font-serif text-sm sm:text-base font-bold text-slate-900 dark:text-white hover:text-red-700 dark:hover:text-red-400 truncate cursor-pointer">
+                            ${article.isBreaking ? '<span class="text-red-600 font-sans font-black uppercase text-xs mr-1.5">[EIL]</span>' : ''}${article.title}
+                        </h3>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 shrink-0">
+                        <span class="text-xs text-slate-400 hidden md:inline">${article.category}</span>
+                        <button onclick="toggleBookmark(event, '${article.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-amber-500 cursor-pointer" title="Merken">
+                            <i data-lucide="bookmark" class="w-4 h-4 ${isBookmarked ? 'fill-amber-500 text-amber-500' : ''}"></i>
+                        </button>
+                        <button onclick="openArticleModal('${article.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">
+                            Lesen
+                        </button>
+                    </div>
+                </article>
+            `;
+        }
+
+        // ---------------------------------------------------------------------
+        // 9. FILTER-, SORTIER-, MERKLISTEN- & ANSICHTS-HANDLER
+        // ---------------------------------------------------------------------
+        function selectCategory(catId) {
+            state.selectedCategory = catId;
+            state.showBookmarksOnly = false;
+            updateBookmarksTabUI();
+            renderCategoryTabs();
+            renderNews();
+        }
+
+        function selectSource(sourceId) {
+            state.selectedSource = sourceId;
+            state.showBookmarksOnly = false;
+            updateBookmarksTabUI();
+            renderSourcePills();
+            renderNews();
+        }
+
+        function renderPlacePills() {
+            const container = document.getElementById('place-filter-pills');
+            if (!container) return;
+
+            const activeCls = 'bg-red-700 text-white font-semibold';
+            const idleCls = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+
+            let html = `
+                <button onclick="selectPlace('ALL')" class="px-2.5 py-1 rounded-lg text-xs transition shrink-0 cursor-pointer ${state.selectedPlace === 'ALL' ? activeCls : idleCls}">
+                    Alle Orte
+                </button>
+            `;
+
+            PLACES.forEach(pl => {
+                const cls = state.selectedPlace === pl.id
+                    ? (pl.type === 'Kreis' ? 'bg-indigo-700 text-white font-semibold' : activeCls)
+                    : idleCls;
+                html += `
+                    <button onclick="selectPlace('${pl.id}')" class="px-2.5 py-1 rounded-lg text-xs transition shrink-0 cursor-pointer ${cls}" title="${pl.type}">
+                        ${pl.type === 'Kreis' ? '◆ ' : ''}${pl.name}
+                    </button>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function selectPlace(placeId) {
+            state.selectedPlace = placeId;
+            state.showBookmarksOnly = false;
+            saveState();
+            updateBookmarksTabUI();
+            renderPlacePills();
+            renderNews();
+            loadWeatherPanel(false);
+        }
+
+        function handleSortChange(val) {
+            state.sortBy = val;
+            saveState();
+            renderNews();
+        }
+
+        function handleSearch(query) {
+            state.searchQuery = query;
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (query.trim().length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            renderNews();
+        }
+
+        function clearSearch() {
+            state.searchQuery = '';
+            const input = document.getElementById('search-input');
+            input.value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderNews();
+        }
+
+        function resetAllFilters() {
+            state.selectedCategory = 'Alle';
+            state.selectedSource = 'ALL';
+            state.selectedPlace = 'ALL';
+            state.searchQuery = '';
+            state.showBookmarksOnly = false;
+            document.getElementById('search-input').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            saveState();
+            updateBookmarksTabUI();
+            renderCategoryTabs();
+            renderPlacePills();
+            renderSourcePills();
+            renderNews();
+            loadWeatherPanel(false);
+            showToast('Alle Filter zurückgesetzt.');
+        }
+
+        function toggleBookmarksView() {
+            state.showBookmarksOnly = !state.showBookmarksOnly;
+            updateBookmarksTabUI();
+            renderCategoryTabs();
+            renderNews();
+        }
+
+        function updateBookmarksTabUI() {
+            const btn = document.getElementById('btn-bookmarks-tab');
+            if (state.showBookmarksOnly) {
+                btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition shrink-0 border border-amber-500 bg-amber-50 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200 cursor-pointer';
+            } else {
+                btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition shrink-0 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer';
+            }
+        }
+
+        function toggleBookmark(event, articleId) {
+            if (event) event.stopPropagation();
+            const article = state.articles.find(a => a.id === articleId) || state.bookmarks.find(b => b.id === articleId);
+            if (!article) return;
+
+            const existingIdx = state.bookmarks.findIndex(b => b.id === articleId);
+            if (existingIdx > -1) {
+                state.bookmarks.splice(existingIdx, 1);
+                showToast('Von der Merkliste entfernt.');
+            } else {
+                state.bookmarks.unshift({ ...article, fullText: null });
+                showToast('Artikel auf der Merkliste gespeichert.');
+            }
+
+            saveState();
+            updateBookmarkBadge();
+            updateModalBookmarkButton();
+            renderNews();
+        }
+
+        function toggleModalBookmark() {
+            if (state.activeModalArticleId) {
+                toggleBookmark(null, state.activeModalArticleId);
+            }
+        }
+
+        function updateBookmarkBadge() {
+            document.getElementById('bookmark-count').textContent = state.bookmarks.length;
+        }
+
+        function updateModalBookmarkButton() {
+            const btn = document.getElementById('modal-bookmark-btn');
+            if (!btn || !state.activeModalArticleId) return;
+            const isBookmarked = state.bookmarks.some(b => b.id === state.activeModalArticleId);
+            btn.innerHTML = `<i data-lucide="bookmark" class="w-5 h-5 ${isBookmarked ? 'fill-amber-500 text-amber-500' : ''}"></i>`;
+            lucide.createIcons();
+        }
+
+        function markAsRead(articleId) {
+            if (!state.readIds.includes(articleId)) {
+                state.readIds.push(articleId);
+                if (state.readIds.length > 300) state.readIds.shift();
+                saveState();
+                renderNews();
+            }
+        }
+
+        function markAllAsRead() {
+            state.articles.forEach(a => {
+                if (!state.readIds.includes(a.id)) {
+                    state.readIds.push(a.id);
+                }
+            });
+            saveState();
+            renderNews();
+            showToast('Alle sichtbaren Meldungen als gelesen markiert.');
+        }
+
+        function setViewMode(mode) {
+            state.viewMode = mode;
+            saveState();
+            updateViewButtonsUI();
+            renderNews();
+        }
+
+        function updateViewButtonsUI() {
+            const gridBtn = document.getElementById('view-grid-btn');
+            const listBtn = document.getElementById('view-list-btn');
+            const activeCls = 'p-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs transition cursor-pointer';
+            const inactiveCls = 'p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+
+            if (state.viewMode === 'grid') {
+                gridBtn.className = activeCls;
+                listBtn.className = inactiveCls;
+            } else {
+                listBtn.className = activeCls;
+                gridBtn.className = inactiveCls;
+            }
+        }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            localStorage.setItem('un_theme', isDark ? 'dark' : 'light');
+            lucide.createIcons();
+        }
+
+        // ---------------------------------------------------------------------
+        // 10. ARTIKEL-VORSCHAU MODAL & ANTI-PAYWALL TOGGLE
+        // ---------------------------------------------------------------------
+        function openArticleModal(articleId) {
+            const article = state.articles.find(a => a.id === articleId) || state.bookmarks.find(b => b.id === articleId);
+            if (!article) return;
+
+            state.activeModalArticleId = article.id;
+            markAsRead(article.id);
+
+            const badgesContainer = document.getElementById('modal-badges');
+            badgesContainer.innerHTML = `
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${article.sourceColor}">${article.sourceName}</span>
+                <span class="px-2 py-0.5 rounded-md text-xs font-semibold ${article.scope === 'Lokal' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}">${article.scope}</span>
+            `;
+
+            document.getElementById('modal-date').textContent = new Date(article.timestamp).toLocaleString('de-DE', {
+                day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            }) + ' Uhr';
+            document.getElementById('modal-category').textContent = article.category;
+            document.getElementById('modal-title').textContent = article.title;
+            document.getElementById('modal-summary').textContent = article.summary;
+            document.getElementById('modal-external-link').href = article.link;
+
+            try {
+                document.getElementById('modal-domain').textContent = new URL(article.link).hostname.replace('www.', '');
+            } catch (e) {
+                document.getElementById('modal-domain').textContent = article.sourceName;
+            }
+
+            const imgWrapper = document.getElementById('modal-image-wrapper');
+            const imgEl = document.getElementById('modal-image');
+            if (article.image) {
+                imgEl.src = article.image;
+                imgWrapper.classList.remove('hidden');
+            } else {
+                imgWrapper.classList.add('hidden');
+            }
+
+            updateModalBookmarkButton();
+
+            const modal = document.getElementById('article-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+            loadFullText(article);
+        }
+
+        function closeArticleModal() {
+            const modal = document.getElementById('article-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            state.activeModalArticleId = null;
+        }
+
+        function openBreakingArticle() {
+            const banner = document.getElementById('breaking-banner');
+            if (banner.dataset.articleId) {
+                openArticleModal(banner.dataset.articleId);
+            }
+        }
+
+        function copyArticleLink() {
+            const link = document.getElementById('modal-external-link').href;
+            const tempInput = document.createElement('input');
+            tempInput.value = link;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('Artikellink in die Zwischenablage kopiert.');
+            } catch (e) {
+                showToast('Link konnte nicht kopiert werden.');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function togglePaywallFilter() {
+            state.hidePaywall = !state.hidePaywall;
+            saveState();
+            updatePaywallButtonUI();
+            renderNews();
+
+            if (state.hidePaywall) {
+                showToast('Plus- & Abo-Filter aktiviert: Nur frei lesbare Artikel werden angezeigt.');
+            } else {
+                showToast('Hinweis: Bezahl-/Plus-Artikel werden jetzt ebenfalls eingeblendet.');
+            }
+        }
+
+        function updatePaywallButtonUI() {
+            const btn = document.getElementById('btn-paywall-filter');
+            const label = document.getElementById('paywall-filter-label');
+            const modalStatus = document.getElementById('modal-filter-status-text');
+
+            if (state.hidePaywall) {
+                btn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70';
+                label.textContent = 'Nur freie Artikel (Ohne Plus/Abo)';
+                if (modalStatus) {
+                    modalStatus.textContent = 'AKTIV (Plus-Artikel ausgeblendet)';
+                    modalStatus.className = 'text-emerald-600 dark:text-emerald-400';
+                }
+            } else {
+                btn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-amber-50 text-amber-900 border border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700';
+                label.textContent = 'Filter pausiert (Plus-Artikel sichtbar)';
+                if (modalStatus) {
+                    modalStatus.textContent = 'PAUSIERT';
+                    modalStatus.className = 'text-amber-600 dark:text-amber-400';
+                }
+            }
+            lucide.createIcons();
+        }
+
+        // ---------------------------------------------------------------------
+        // 11. QUELLENVERWALTUNG (MODAL MIT GRUPPIERUNG & PRESETS)
+        // ---------------------------------------------------------------------
+        function openSourcesModal() {
+            renderSourcesList();
+            updatePaywallButtonUI();
+            const modal = document.getElementById('sources-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeSourcesModal() {
+            const modal = document.getElementById('sources-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderSourcesList() {
+            const container = document.getElementById('sources-list-container');
+
+            const groups = [
+                {
+                    key: 'local',
+                    title: 'Lokal & Regional (Zeitungen, Polizei & WDR im Umkreis)',
+                    badge: 'Regional',
+                    badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                },
+                {
+                    key: 'local_places',
+                    title: 'Orts-Feeds (Google News je Stadt und Kreis)',
+                    badge: 'Pro Ort',
+                    badgeClass: 'bg-lime-100 text-lime-800 dark:bg-lime-950 dark:text-lime-300'
+                },
+                {
+                    key: 'national_free',
+                    title: 'Überregional — 100% Kostenlos & Öffentlich-Rechtlich (ohne Paywall)',
+                    badge: '100% Frei',
+                    badgeClass: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300'
+                },
+                {
+                    key: 'national_filtered',
+                    title: 'Überregional — Leitmedien (mit aktivem Plus-/Abo-Filter)',
+                    badge: 'Plus-gefiltert',
+                    badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                }
+            ];
+
+            let html = '';
+
+            groups.forEach(grp => {
+                const items = state.sources.filter(s => (s.group || (s.scope === 'Lokal' ? 'local' : 'national_free')) === grp.key);
+                if (items.length === 0) return;
+
+                html += `
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">${grp.title}</h4>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${grp.badgeClass}">${grp.badge}</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            ${items.map(src => `
+                                <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/60">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <input type="checkbox" id="chk-${src.id}" ${src.enabled ? 'checked' : ''} onchange="toggleSourceEnabled('${src.id}')" class="w-4 h-4 accent-red-700 rounded cursor-pointer shrink-0">
+                                        <div class="min-w-0">
+                                            <label for="chk-${src.id}" class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5 cursor-pointer">
+                                                <span class="truncate">${src.name}</span>
+                                            </label>
+                                            <p class="text-[11px] text-slate-400 truncate">${src.url}</p>
+                                            ${(() => {
+                                                const st = state.sourceStatus[src.id];
+                                                if (!st) return '';
+                                                return st.ok
+                                                    ? `<p class="text-[11px] text-emerald-600 dark:text-emerald-400">✓ ${st.count} Meldungen geladen</p>`
+                                                    : '<p class="text-[11px] text-amber-600 dark:text-amber-400">⚠ Gerade nicht erreichbar, zeigt gespeicherte Meldungen</p>';
+                                            })()}
+                                        </div>
+                                    </div>
+                                    ${src.custom ? `
+                                        <button onclick="deleteCustomSource('${src.id}')" class="p-1.5 text-slate-400 hover:text-red-600 rounded-lg cursor-pointer shrink-0" title="Quelle löschen">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function applySourcePreset(preset) {
+            state.sources.forEach(src => {
+                if (preset === 'all') {
+                    src.enabled = true;
+                } else if (preset === 'free_only') {
+                    src.enabled = src.isCompletelyFree !== false;
+                } else if (preset === 'local_only') {
+                    src.enabled = src.scope === 'Lokal';
+                }
+            });
+
+            state.selectedSource = 'ALL';
+            saveState();
+            updateActiveSourcesBadge();
+            renderSourcesList();
+            renderSourcePills();
+            refreshAllFeeds(false);
+
+            if (preset === 'free_only') {
+                showToast('Nur 100% kostenlose Portale ohne Abo-Modelle aktiviert.');
+            } else if (preset === 'local_only') {
+                showToast('Nur lokale Portale und Orts-Feeds (Umkreis) aktiviert.');
+            } else {
+                showToast('Alle Nachrichten-Portale aktiviert.');
+            }
+        }
+
+        function toggleSourceEnabled(sourceId) {
+            const src = state.sources.find(s => s.id === sourceId);
+            if (src) {
+                src.enabled = !src.enabled;
+                if (!src.enabled && state.selectedSource === sourceId) {
+                    state.selectedSource = 'ALL';
+                }
+                saveState();
+                updateActiveSourcesBadge();
+                renderSourcePills();
+                if (src.enabled) {
+                    refreshAllFeeds(false);
+                } else {
+                    renderNews();
+                }
+            }
+        }
+
+        function addCustomFeed(event) {
+            event.preventDefault();
+            const name = document.getElementById('custom-feed-name').value.trim();
+            const scope = document.getElementById('custom-feed-scope').value;
+            const category = document.getElementById('custom-feed-category').value;
+            const placeId = document.getElementById('custom-feed-place').value;
+            const url = document.getElementById('custom-feed-url').value.trim();
+
+            if (!name || !url) return;
+
+            const newSource = {
+                id: 'custom-' + Date.now(),
+                name,
+                url,
+                scope,
+                group: scope === 'Lokal' ? 'local' : 'national_free',
+                places: placeId ? [placeId] : [],
+                isCompletelyFree: true,
+                defaultCategory: category,
+                color: scope === 'Lokal' ? 'bg-teal-700 text-white' : 'bg-purple-700 text-white',
+                enabled: true,
+                custom: true
+            };
+
+            state.sources.push(newSource);
+            saveState();
+
+            document.getElementById('custom-feed-name').value = '';
+            document.getElementById('custom-feed-url').value = '';
+
+            updateActiveSourcesBadge();
+            renderSourcesList();
+            renderSourcePills();
+            showToast(`Quelle "${name}" hinzugefügt. Prüfe Feed...`);
+            fetchSingleFeed(newSource).then(items => {
+                showToast(items.length > 0
+                    ? `${items.length} Meldungen von "${name}" gefunden.`
+                    : `"${name}" liefert nichts. Adresse prüfen oder später erneut versuchen.`);
+                refreshAllFeeds(false);
+            });
+        }
+
+        function deleteCustomSource(sourceId) {
+            state.sources = state.sources.filter(s => s.id !== sourceId);
+            if (state.selectedSource === sourceId) state.selectedSource = 'ALL';
+            saveState();
+            updateActiveSourcesBadge();
+            renderSourcesList();
+            renderSourcePills();
+            renderNews();
+            showToast('Eigene Quelle entfernt.');
+        }
+
+        function resetDefaultSources() {
+            state.sources = DEFAULT_SOURCES.map(s => ({ ...s, enabled: true }));
+            state.selectedSource = 'ALL';
+            saveState();
+            updateActiveSourcesBadge();
+            renderSourcesList();
+            renderSourcePills();
+            refreshAllFeeds(true);
+        }
+
+        function updateActiveSourcesBadge() {
+            const count = state.sources.filter(s => s.enabled).length;
+            document.getElementById('active-sources-badge').textContent = count;
+        }
+
+        function closeModalOnBackdrop(event, modalId) {
+            if (event.target.id === modalId) {
+                document.getElementById(modalId).classList.add('hidden');
+                document.getElementById(modalId).classList.remove('flex');
+                if (modalId === 'article-modal') state.activeModalArticleId = null;
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 12. HILFSFUNKTIONEN (ZEIT & TOASTS)
+        // ---------------------------------------------------------------------
+        function formatRelativeTime(timestamp) {
+            const diffSec = Math.floor((Date.now() - timestamp) / 1000);
+            if (diffSec < 60) return 'Gerade eben';
+            const diffMin = Math.floor(diffSec / 60);
+            if (diffMin < 60) return `vor ${diffMin} Min.`;
+            const diffHr = Math.floor(diffMin / 60);
+            if (diffHr < 24) return `vor ${diffHr} Std.`;
+            const diffDays = Math.floor(diffHr / 24);
+            return `vor ${diffDays} ${diffDays === 1 ? 'Tag' : 'Tagen'}`;
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0';
+            toast.innerHTML = `<i data-lucide="info" class="w-4 h-4 text-red-500"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ---------------------------------------------------------------------
+        // 13. WETTER & UNWETTER (OPEN-METEO, OHNE API-KEY)
+        // ---------------------------------------------------------------------
+        const PLACE_COORDS = {
+            willich: [51.2625, 6.5456],
+            kaarst: [51.2297, 6.6228],
+            meerbusch: [51.2556, 6.6853],
+            duesseldorf: [51.2277, 6.7735],
+            neuss: [51.1981, 6.6916],
+            krefeld: [51.3388, 6.5853],
+            viersen: [51.2561, 6.3944],
+            tonisvorst: [51.3167, 6.4833],
+            kempen: [51.3644, 6.4199],
+            moenchengladbach: [51.1805, 6.4428],
+            kreis_viersen: [51.2561, 6.3944],
+            rhein_kreis_neuss: [51.1981, 6.6916]
+        };
+        const WEATHER_TTL = 30 * 60 * 1000;
+        const weatherCache = {};
+        let weatherRequestId = 0;
+        let weatherModalData = null;
+
+        function weatherInfo(code) {
+            if (code === 0) return { icon: "<span class='ani-sun'>☀️</span>", label: 'Sonnig', cls: 'bg-amber-50 border-amber-200 dark:bg-amber-950/30 dark:border-amber-900/60' };
+            if (code <= 2) return { icon: "<span class='ani-sun'>🌤️</span>", label: 'Heiter', cls: 'bg-amber-50 border-amber-200 dark:bg-amber-950/30 dark:border-amber-900/60' };
+            if (code === 3) return { icon: "<span class='ani-cloud'>☁️</span>", label: 'Bewölkt', cls: 'bg-slate-50 border-slate-200 dark:bg-slate-800/40 dark:border-slate-700' };
+            if (code <= 48) return { icon: "<span class='ani-cloud'>🌫️</span>", label: 'Nebel', cls: 'bg-slate-50 border-slate-200 dark:bg-slate-800/40 dark:border-slate-700' };
+            if (code <= 67) return { icon: "<span class='ani-rain'>🌧️</span>", label: 'Regen', cls: 'bg-sky-50 border-sky-200 dark:bg-sky-950/30 dark:border-sky-900/60' };
+            if (code <= 77) return { icon: "<span class='ani-snow'>❄️</span>", label: 'Schnee', cls: 'bg-violet-50 border-violet-200 dark:bg-violet-950/30 dark:border-violet-900/60' };
+            if (code <= 82) return { icon: "<span class='ani-rain'>🌦️</span>", label: 'Schauer', cls: 'bg-sky-50 border-sky-200 dark:bg-sky-950/30 dark:border-sky-900/60' };
+            if (code <= 86) return { icon: "<span class='ani-snow'>🌨️</span>", label: 'Schneeschauer', cls: 'bg-violet-50 border-violet-200 dark:bg-violet-950/30 dark:border-violet-900/60' };
+            if ([95, 96, 99].includes(code)) return { icon: "<span class='ani-thunder'>⚡</span>", label: 'Gewitter', cls: 'bg-red-50 border-red-200 dark:bg-red-950/30 dark:border-red-900/60' };
+            return { icon: "<span class='ani-cloud'>☁️</span>", label: 'Bewölkt', cls: 'bg-slate-50 border-slate-200 dark:bg-slate-800/40 dark:border-slate-700' };
+        }
+
+        function windDirLabel(deg) {
+            const sectors = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
+            return sectors[Math.round(deg / 45) % 8];
+        }
+
+        function berlinNowKey() {
+            const str = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Berlin' });
+            return str.slice(0, 13).replace(' ', 'T') + ':00';
+        }
+
+        function weatherNowIndex(data) {
+            const idx = data.hourly.time.indexOf(berlinNowKey());
+            return idx >= 0 ? idx : 0;
+        }
+
+        function analyzeWeatherWarnings(data) {
+            const h = data.hourly;
+            const start = weatherNowIndex(data);
+            const end = Math.min(start + 24, h.time.length);
+            const first = {};
+            let maxGust = 0, maxPrecip = 0, minTemp = Infinity, maxTemp = -Infinity;
+            const hourOf = (i) => h.time[i].slice(11, 13) + ' Uhr';
+
+            for (let i = start; i < end; i++) {
+                const code = h.weather_code[i];
+                const t = h.temperature_2m[i];
+                const gust = h.wind_gusts_10m ? h.wind_gusts_10m[i] : h.wind_speed_10m[i];
+                const p = h.precipitation[i];
+                if ([95, 96, 99].includes(code) && first.thunder === undefined) first.thunder = i;
+                if ([56, 57, 66, 67].includes(code) && first.ice === undefined) first.ice = i;
+                if ([71, 73, 75, 77, 85, 86].includes(code) && first.snow === undefined) first.snow = i;
+                if (gust > maxGust) { maxGust = gust; first.gust = i; }
+                if (p > maxPrecip) { maxPrecip = p; first.precip = i; }
+                if (t < minTemp) { minTemp = t; first.frost = i; }
+                if (t > maxTemp) { maxTemp = t; first.heat = i; }
+            }
+
+            const items = [];
+            if (first.thunder !== undefined) items.push({ level: 3, text: `⚡ Gewitter möglich (ab ${hourOf(first.thunder)})` });
+            if (first.ice !== undefined) items.push({ level: 3, text: `🧊 Glatteis durch gefrierenden Regen möglich (ab ${hourOf(first.ice)})` });
+            if (maxGust >= 90) items.push({ level: 3, text: `🌪️ Schwere Sturmböen bis ${Math.round(maxGust)} km/h (um ${hourOf(first.gust)})` });
+            else if (maxGust >= 60) items.push({ level: 2, text: `💨 Sturmböen bis ${Math.round(maxGust)} km/h (um ${hourOf(first.gust)})` });
+            if (maxPrecip >= 10) items.push({ level: 3, text: `🌧️ Extremer Starkregen bis ${maxPrecip.toFixed(1)} mm/h (um ${hourOf(first.precip)})` });
+            else if (maxPrecip >= 5) items.push({ level: 2, text: `🌧️ Starkregen bis ${maxPrecip.toFixed(1)} mm/h (um ${hourOf(first.precip)})` });
+            if (first.snow !== undefined) items.push({ level: 2, text: `❄️ Schneefall (ab ${hourOf(first.snow)})` });
+            if (maxTemp >= 30) items.push({ level: 2, text: `🔥 Hitze bis ${Math.round(maxTemp)}°C` });
+            if (minTemp <= 0 && minTemp !== Infinity) items.push({ level: minTemp <= -5 ? 2 : 1, text: `🥶 ${minTemp <= -5 ? 'Strenger Frost' : 'Frost und Glätte'}: bis ${Math.round(minTemp)}°C` });
+
+            const level = items.reduce((m, it) => Math.max(m, it.level), 0);
+            return { items, level };
+        }
+
+        function warningLevelClasses(level) {
+            if (level >= 3) return 'bg-red-50 border-red-500 text-red-900 dark:bg-red-950/40 dark:text-red-200';
+            if (level === 2) return 'bg-amber-50 border-amber-500 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200';
+            return 'bg-sky-50 border-sky-500 text-sky-900 dark:bg-sky-950/40 dark:text-sky-200';
+        }
+
+        async function fetchWeatherData(ids) {
+            const coords = ids.map(id => PLACE_COORDS[id]);
+            const single = ids.length === 1;
+            const url = 'https://api.open-meteo.com/v1/forecast'
+                + `?latitude=${coords.map(c => c[0]).join(',')}`
+                + `&longitude=${coords.map(c => c[1]).join(',')}`
+                + '&daily=temperature_2m_max,temperature_2m_min,weather_code'
+                + '&hourly=temperature_2m,apparent_temperature,weather_code,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,relative_humidity_2m'
+                + `&forecast_days=${single ? 14 : 2}&timezone=Europe/Berlin`;
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 12000);
+            try {
+                const res = await fetch(url, { signal: controller.signal });
+                if (!res.ok) throw new Error('Wetterdienst nicht erreichbar');
+                const json = await res.json();
+                return Array.isArray(json) ? json : [json];
+            } finally {
+                clearTimeout(timeoutId);
+            }
+        }
+
+        function placeNameById(id) {
+            const pl = PLACES.find(x => x.id === id);
+            return pl ? pl.name : id;
+        }
+
+        async function loadWeatherPanel(force = false) {
+            const key = state.selectedPlace;
+            const myId = ++weatherRequestId;
+            const cached = weatherCache[key];
+
+            if (!force && cached && Date.now() - cached.ts < WEATHER_TTL) {
+                renderWeatherPanel(key, cached);
+                return;
+            }
+
+            if (!cached) {
+                document.getElementById('weather-content').textContent = 'Lade Wetter...';
+            }
+
+            try {
+                const ids = key === 'ALL' ? PLACES.filter(pl => pl.type === 'Stadt').map(pl => pl.id) : [key];
+                const data = await fetchWeatherData(ids);
+                weatherCache[key] = { ts: Date.now(), ids, data };
+                if (myId !== weatherRequestId) return;
+                renderWeatherPanel(key, weatherCache[key]);
+            } catch (e) {
+                if (myId !== weatherRequestId) return;
+                if (cached) {
+                    renderWeatherPanel(key, cached);
+                } else {
+                    document.getElementById('weather-warning').innerHTML = '';
+                    document.getElementById('weather-content').innerHTML = `<span>Wetterdaten sind gerade nicht erreichbar.</span> <button onclick="loadWeatherPanel(true)" class="underline font-semibold cursor-pointer">Erneut versuchen</button>`;
+                }
+            }
+        }
+
+        function renderWeatherPanel(key, entry) {
+            const { ids, data, ts } = entry;
+            const title = document.getElementById('weather-title');
+            const content = document.getElementById('weather-content');
+            const warningBox = document.getElementById('weather-warning');
+            const badge = document.getElementById('weather-alert-badge');
+
+            document.getElementById('weather-updated').textContent = 'Stand: ' + new Date(ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+
+            const analyses = data.map(d => analyzeWeatherWarnings(d));
+            const alertCount = analyses.filter(a => a.level >= 2).length;
+
+            if (key === 'ALL') {
+                title.textContent = 'Wetter & Unwetter im Umkreis';
+            } else {
+                title.textContent = 'Wetter & Unwetter: ' + placeNameById(key);
+            }
+
+            if (alertCount > 0) {
+                const maxLevel = Math.max(...analyses.map(a => a.level));
+                badge.textContent = key === 'ALL' ? `${alertCount} ${alertCount === 1 ? 'Ort' : 'Orte'} mit Warnung` : 'Warnung';
+                badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold ' + (maxLevel >= 3
+                    ? 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300'
+                    : 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300');
+            } else {
+                badge.className = 'hidden';
+            }
+
+            let warnHtml = '';
+            data.forEach((d, i) => {
+                const a = analyses[i];
+                if (a.items.length === 0) return;
+                const prefix = key === 'ALL' ? `<strong>${placeNameById(ids[i])}:</strong> ` : '';
+                warnHtml += `
+                    <div class="rounded-xl border-l-4 px-3.5 py-2.5 text-sm leading-snug ${warningLevelClasses(a.level)}">
+                        <div class="font-bold text-xs uppercase tracking-wide mb-1">${a.level >= 3 ? 'Unwetterwarnung' : (a.level === 2 ? 'Wetterwarnung' : 'Wetterhinweis')}</div>
+                        <div>${prefix}${a.items.map(it => it.text).join('<br>')}</div>
+                    </div>`;
+            });
+            if (!warnHtml) {
+                warnHtml = `<div class="rounded-xl border-l-4 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 px-3.5 py-2 text-sm">Keine Unwetter-Anzeichen in den nächsten 24 Stunden.</div>`;
+            }
+            warningBox.innerHTML = `<div class="space-y-2">${warnHtml}</div>`;
+
+            if (key === 'ALL') {
+                content.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2';
+                content.innerHTML = data.map((d, i) => {
+                    const idx = weatherNowIndex(d);
+                    const nowTemp = Math.round(d.hourly.temperature_2m[idx]);
+                    const info = weatherInfo(d.hourly.weather_code[idx]);
+                    const tMax = Math.round(d.daily.temperature_2m_max[0]);
+                    const tMin = Math.round(d.daily.temperature_2m_min[0]);
+                    const warn = analyses[i].level >= 2 ? `<span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full ${analyses[i].level >= 3 ? 'bg-red-600' : 'bg-amber-500'}"></span>` : '';
+                    return `
+                        <button onclick="selectPlace('${ids[i]}')" class="relative text-left rounded-xl border p-2.5 transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer ${info.cls}" title="${info.label}, Details für ${placeNameById(ids[i])}">
+                            ${warn}
+                            <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 truncate">${placeNameById(ids[i])}</div>
+                            <div class="flex items-center justify-between mt-1">
+                                <span class="text-2xl leading-none">${info.icon}</span>
+                                <span class="text-xl font-extrabold text-slate-900 dark:text-white">${nowTemp}°</span>
+                            </div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${info.label} · ${tMax}° / ${tMin}°</div>
+                        </button>`;
+                }).join('');
+            } else {
+                const d = data[0];
+                weatherModalData = d;
+                content.className = 'grid gap-2 grid-cols-[repeat(auto-fill,minmax(92px,1fr))]';
+                content.innerHTML = d.daily.time.map((time, i) => {
+                    const code = d.daily.weather_code[i];
+                    const tMax = d.daily.temperature_2m_max[i];
+                    const tMin = d.daily.temperature_2m_min[i];
+                    const info = weatherInfo(code);
+                    let cls = info.cls;
+                    if (tMax >= 30) cls = 'bg-rose-50 border-rose-200 dark:bg-rose-950/30 dark:border-rose-900/60';
+                    else if (tMin <= 0) cls = 'bg-cyan-50 border-cyan-200 dark:bg-cyan-950/30 dark:border-cyan-900/60';
+                    const date = new Date(time + 'T12:00:00');
+                    return `
+                        <button onclick="openWeatherDay(${i})" class="rounded-xl border px-2 py-2.5 text-center transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer ${cls}" title="${info.label}">
+                            <div class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">${date.toLocaleDateString('de-DE', { weekday: 'short' })}</div>
+                            <div class="text-[11px] text-slate-400">${date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}</div>
+                            <div class="text-3xl my-1.5 leading-none">${info.icon}</div>
+                            <div class="font-extrabold text-slate-900 dark:text-white">${Math.round(tMax)}°</div>
+                            <div class="text-xs text-sky-700 dark:text-sky-400">${Math.round(tMin)}°</div>
+                        </button>`;
+                }).join('');
+            }
+        }
+
+        function openWeatherDay(dayIndex) {
+            const d = weatherModalData;
+            if (!d) return;
+            const dateLabel = new Date(d.daily.time[dayIndex] + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: 'long' });
+            document.getElementById('weather-modal-title').textContent = `${placeNameById(state.selectedPlace)}: ${dateLabel}`;
+
+            let html = '';
+            for (let h = 0; h < 24; h++) {
+                const idx = dayIndex * 24 + h;
+                if (idx >= d.hourly.time.length) break;
+                const info = weatherInfo(d.hourly.weather_code[idx]);
+                const precip = d.hourly.precipitation[idx];
+                const gust = d.hourly.wind_gusts_10m ? Math.round(d.hourly.wind_gusts_10m[idx]) : '–';
+                const deg = d.hourly.wind_direction_10m[idx];
+                html += `
+                    <tr class="border-b border-slate-100 dark:border-slate-800">
+                        <td class="py-2 px-1">${h}:00</td>
+                        <td class="py-2 px-1 text-lg" title="${info.label}">${info.icon}</td>
+                        <td class="py-2 px-1 font-bold">${Math.round(d.hourly.temperature_2m[idx])}°</td>
+                        <td class="py-2 px-1 italic text-slate-500 dark:text-slate-400">${Math.round(d.hourly.apparent_temperature[idx])}°</td>
+                        <td class="py-2 px-1">${Math.round(d.hourly.wind_speed_10m[idx])} <small>km/h</small></td>
+                        <td class="py-2 px-1">${gust} <small>km/h</small></td>
+                        <td class="py-2 px-1"><span class="inline-block font-bold text-sky-700 dark:text-sky-400" style="transform: rotate(${deg}deg)">↑</span> <small>${windDirLabel(deg)}</small></td>
+                        <td class="py-2 px-1 font-bold text-sky-700 dark:text-sky-400">${precip > 0 ? precip.toFixed(1) + ' <small>mm</small>' : '--'}</td>
+                        <td class="py-2 px-1">${d.hourly.relative_humidity_2m[idx]}%</td>
+                    </tr>`;
+            }
+            document.getElementById('weather-hourly-list').innerHTML = html;
+            const modal = document.getElementById('weather-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeWeatherModal() {
+            const modal = document.getElementById('weather-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleWeatherPanel() {
+            state.weatherOpen = !state.weatherOpen;
+            try { localStorage.setItem('un_weather_open', String(state.weatherOpen)); } catch (e) {}
+            applyWeatherOpenState();
+        }
+
+        function applyWeatherOpenState() {
+            document.getElementById('weather-body').classList.toggle('hidden', !state.weatherOpen);
+            document.getElementById('weather-chevron').classList.toggle('rotate-180', !state.weatherOpen);
+        }
+
+        function initWeather() {
+            try {
+                const savedOpen = localStorage.getItem('un_weather_open');
+                state.weatherOpen = savedOpen === null ? window.innerWidth >= 640 : savedOpen === 'true';
+            } catch (e) {}
+            applyWeatherOpenState();
+            loadWeatherPanel(false);
+            setInterval(() => {
+                if (!document.hidden) loadWeatherPanel(true);
+            }, WEATHER_TTL);
+        }
+
+        // ---------------------------------------------------------------------
+        // 14. VOLLTEXT-LESEANSICHT (ARTIKEL DIREKT IN DER SEITE LESEN)
+        // ---------------------------------------------------------------------
+        const fullTextCache = {};
+
+        function blocksLength(blocks) {
+            return (blocks || []).reduce((sum, b) => sum + (b.type === 'p' ? b.text.length : 0), 0);
+        }
+
+        function htmlToBlocks(html) {
+            if (!html) return null;
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const blocks = [];
+            doc.querySelectorAll('h2, h3, p').forEach(el => {
+                const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+                if (el.tagName === 'P') {
+                    if (text.length >= 40) blocks.push({ type: 'p', text });
+                } else if (text.length >= 4 && text.length <= 160) {
+                    blocks.push({ type: 'h', text });
+                }
+            });
+            return blocksLength(blocks) >= 600 ? blocks : null;
+        }
+
+        function extractFromHtml(html) {
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            doc.querySelectorAll('script, style, noscript, nav, header, footer, aside, form, iframe, svg, figure, button, [class*="cookie" i], [class*="consent" i], [class*="teaser" i], [class*="related" i], [class*="newsletter" i], [id*="comment" i]').forEach(n => n.remove());
+
+            let best = null;
+            let bestScore = 0;
+            doc.querySelectorAll('article, [itemprop="articleBody"], main, [class*="article-body" i], [class*="articleBody" i], [class*="story-body" i]').forEach(c => {
+                const score = Array.from(c.querySelectorAll('p')).reduce((a, p) => a + Math.min((p.textContent || '').length, 400), 0);
+                if (score > bestScore) { best = c; bestScore = score; }
+            });
+            if (!best) best = doc.body;
+            if (!best) return null;
+
+            const seen = new Set();
+            const blocks = [];
+            best.querySelectorAll('h2, h3, p').forEach(el => {
+                const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+                if (seen.has(text)) return;
+                if (el.tagName === 'P') {
+                    if (text.length >= 50) { seen.add(text); blocks.push({ type: 'p', text }); }
+                } else if (text.length >= 4 && text.length <= 160) {
+                    seen.add(text);
+                    blocks.push({ type: 'h', text });
+                }
+            });
+            return blocksLength(blocks) >= 500 ? blocks : null;
+        }
+
+        function parseReaderMarkdown(raw) {
+            let t = (raw || '').replace(/\r/g, '');
+            const marker = t.indexOf('Markdown Content:');
+            if (marker >= 0) t = t.slice(marker + 17);
+            t = t
+                .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+                .replace(/\[([^\]]*)\]\((?:[^()]|\([^)]*\))*\)/g, '$1')
+                .replace(/\*\*|__|`/g, '');
+
+            const junk = /cookie|datenschutz|newsletter|abonnier|jetzt anmelden|alle rechte vorbehalten|impressum|zum seitenanfang|javascript|werbung|mehr zum thema|lesen sie auch|teilen|kommentare/i;
+            const seen = new Set();
+            const blocks = [];
+
+            t.split(/\n{2,}/).map(b => b.trim()).filter(Boolean).forEach(b => {
+                const lines = b.split('\n');
+                const isList = lines.every(l => /^\s*([*\-+]|\d+\.)\s/.test(l));
+                if (isList && b.length / lines.length < 90) return;
+                const heading = b.match(/^#{1,4}\s+(.+)$/);
+                if (heading) {
+                    const text = heading[1].trim();
+                    if (text.length >= 4 && text.length <= 160 && !seen.has(text)) { seen.add(text); blocks.push({ type: 'h', text }); }
+                    return;
+                }
+                const text = b.replace(/^\s*>\s?/gm, '').replace(/\s+/g, ' ').trim();
+                if (text.length < 50 || seen.has(text)) return;
+                if (junk.test(text) && text.length < 250) return;
+                seen.add(text);
+                blocks.push({ type: 'p', text });
+            });
+            return blocksLength(blocks) >= 500 ? blocks : null;
+        }
+
+        async function fetchTextWithTimeout(url, ms) {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), ms);
+            try {
+                const res = await fetch(url, { signal: controller.signal });
+                if (!res.ok) return null;
+                return await res.text();
+            } finally {
+                clearTimeout(timeoutId);
+            }
+        }
+
+        function resolveGoogleNewsLink(link) {
+            try {
+                const u = new URL(link);
+                if (u.hostname !== 'news.google.com') return link;
+                const id = u.pathname.split('/').pop();
+                const b64 = id.replace(/-/g, '+').replace(/_/g, '/');
+                const decoded = atob(b64 + '='.repeat((4 - b64.length % 4) % 4));
+                const m = decoded.match(/https?:\/\/[^\s"\x00-\x1f\x7f-\xff]+/);
+                return m ? m[0] : link;
+            } catch (e) {
+                return link;
+            }
+        }
+
+        async function fetchArticleBlocks(link) {
+            const url = resolveGoogleNewsLink(link);
+
+            try {
+                const md = await fetchTextWithTimeout('https://r.jina.ai/' + url, 20000);
+                const blocks = parseReaderMarkdown(md);
+                if (blocks) return blocks;
+            } catch (e) {}
+
+            const proxies = [
+                (u) => 'https://corsproxy.io/?' + encodeURIComponent(u),
+                (u) => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u)
+            ];
+            for (const makeUrl of proxies) {
+                try {
+                    const html = await fetchTextWithTimeout(makeUrl(url), 12000);
+                    if (html && html.trim().startsWith('<')) {
+                        const blocks = extractFromHtml(html);
+                        if (blocks) return blocks;
+                    }
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        function renderFullTextBlocks(blocks) {
+            const box = document.getElementById('modal-fulltext');
+            box.innerHTML = '';
+            blocks.slice(0, 80).forEach(b => {
+                const el = document.createElement(b.type === 'h' ? 'h3' : 'p');
+                el.textContent = b.text;
+                el.className = b.type === 'h'
+                    ? 'font-serif text-lg font-bold text-slate-900 dark:text-white pt-2'
+                    : 'text-[15px] leading-relaxed text-slate-700 dark:text-slate-300';
+                box.appendChild(el);
+            });
+        }
+
+        async function loadFullText(article) {
+            const box = document.getElementById('modal-fulltext');
+            const status = document.getElementById('modal-fulltext-status');
+            const lead = document.getElementById('modal-summary');
+            box.innerHTML = '';
+            lead.classList.remove('hidden');
+
+            const cached = article.fullText || fullTextCache[article.id];
+            if (cached) {
+                lead.classList.add('hidden');
+                renderFullTextBlocks(cached);
+                status.textContent = '';
+                return;
+            }
+
+            status.innerHTML = '<span class="inline-flex items-center gap-2"><span class="w-3.5 h-3.5 border-2 border-red-600 border-t-transparent rounded-full animate-spin"></span>Lade den vollständigen Artikeltext...</span>';
+            const articleId = article.id;
+            const blocks = await fetchArticleBlocks(article.link);
+            if (state.activeModalArticleId !== articleId) return;
+
+            if (blocks) {
+                fullTextCache[articleId] = blocks;
+                lead.classList.add('hidden');
+                renderFullTextBlocks(blocks);
+                const joined = blocks.map(b => b.text).join(' ');
+                const looksPaywalled = blocksLength(blocks) < 1500 && /nur für (abonnenten|abo)|exklusiv für abonnenten|jetzt weiterlesen|weiterlesen mit|kostenpflichtig/i.test(joined);
+                status.textContent = looksPaywalled
+                    ? 'Hinweis: Der Verlag zeigt hier nur einen Teil des Artikels, der Rest ist für Abonnenten.'
+                    : '';
+            } else {
+                status.innerHTML = 'Der vollständige Text konnte gerade nicht geladen werden. <button onclick="retryFullText()" class="underline font-semibold cursor-pointer">Erneut versuchen</button>';
+            }
+        }
+
+        function retryFullText() {
+            const article = state.articles.find(a => a.id === state.activeModalArticleId) || state.bookmarks.find(b => b.id === state.activeModalArticleId);
+            if (article) loadFullText(article);
+        }
+
+        // Kopfleiste ausblenden beim Runterscrollen, einblenden beim Hochscrollen
+        (function () {
+            let lastY = window.scrollY;
+            window.addEventListener('scroll', () => {
+                const header = document.querySelector('header');
+                if (!header) return;
+                const y = window.scrollY;
+                if (y > 120 && y > lastY + 4) {
+                    header.style.transform = 'translateY(-100%)';
+                } else if (y < lastY - 4 || y <= 120) {
+                    header.style.transform = '';
+                }
+                lastY = y;
+            }, { passive: true });
+        })();
+
+        // Escape-Taste schließt Modals
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeArticleModal();
+                closeSourcesModal();
+                closeWeatherModal();
+            }
+        });
+
+        // Start beim Laden der Seite
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
