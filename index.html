@@ -2979,6 +2979,33 @@
             });
         }
 
+        function getWorkerUrl() {
+            try { return (localStorage.getItem('un_worker') || '').trim().replace(/\/+$/, ''); } catch (e) { return ''; }
+        }
+
+        function setWorkerUrl() {
+            const aktuell = getWorkerUrl();
+            const eingabe = window.prompt('Adresse deines Weiterleitungsdienstes (Cloudflare Worker), z. B. https://news.deinname.workers.dev\nLeer lassen zum Entfernen:', aktuell);
+            if (eingabe === null) return;
+            try { localStorage.setItem('un_worker', eingabe.trim()); } catch (e) {}
+            retryFullText();
+        }
+
+        async function fetchViaWorker(link) {
+            const worker = getWorkerUrl();
+            if (!worker) return null;
+            try {
+                const txt = await requestTextWithTimeout(worker + '/?u=' + encodeURIComponent(link), {}, 30000);
+                const data = JSON.parse(txt);
+                if (!data || !data.html) return null;
+                const blocks = extractFromHtml(data.html);
+                return blocks ? { url: data.url || link, blocks } : null;
+            } catch (e) {
+                googleDebug.push('Worker: ' + (e && e.message ? e.message : e));
+                return null;
+            }
+        }
+
         async function loadFullText(article) {
             const box = document.getElementById('modal-fulltext');
             const status = document.getElementById('modal-fulltext-status');
@@ -2997,6 +3024,22 @@
             status.innerHTML = '<span class="inline-flex items-center gap-2"><span class="w-3.5 h-3.5 border-2 border-brand border-t-transparent rounded-full animate-spin"></span>Lade den vollständigen Artikeltext...</span>';
             const articleId = article.id;
             let target = article.link;
+            googleDebug = [];
+            if (getWorkerUrl()) {
+                const w = await fetchViaWorker(target);
+                if (state.activeModalArticleId !== articleId) return;
+                if (w) {
+                    if (w.url && w.url !== article.link) {
+                        document.getElementById('modal-external-link').href = w.url;
+                        try { document.getElementById('modal-domain').textContent = new URL(w.url).hostname.replace('www.', ''); } catch (e) {}
+                    }
+                    fullTextCache[articleId] = w.blocks;
+                    lead.classList.add('hidden');
+                    renderFullTextBlocks(w.blocks);
+                    status.textContent = '';
+                    return;
+                }
+            }
             if (googleNewsId(target)) {
                 status.innerHTML = '<span class="inline-flex items-center gap-2"><span class="w-3.5 h-3.5 border-2 border-brand border-t-transparent rounded-full animate-spin"></span>Suche die Adresse des Verlags...</span>';
                 googleStage = '';
@@ -3017,7 +3060,7 @@
                     directBlocks = googlePrefetched[gid];
                 }
                 if (googleNewsId(target)) {
-                    status.innerHTML = 'Google News gibt die Adresse des Verlags hier nicht frei' + (googleStage ? ' (hängt bei: ' + googleStage + ')' : '') + '. ' + (googleDebug.length ? '<br><span class="text-xs opacity-80">Technik: ' + [...new Set(googleDebug)].slice(0, 14).join(' | ').replace(/</g, '&lt;') + '</span><br>' : '') + 'Den Text findest du über „Original beim Verlag“. <button onclick="retryFullText()" class="underline font-semibold cursor-pointer">Erneut versuchen</button>';
+                    status.innerHTML = 'Google News gibt die Adresse des Verlags hier nicht frei' + (googleStage ? ' (hängt bei: ' + googleStage + ')' : '') + '. ' + (googleDebug.length ? '<br><span class="text-xs opacity-80">Technik: ' + [...new Set(googleDebug)].slice(0, 14).join(' | ').replace(/</g, '&lt;') + '</span><br>' : '') + 'Den Text findest du über „Original beim Verlag“. <button onclick="retryFullText()" class="underline font-semibold cursor-pointer">Erneut versuchen</button> · <button onclick="setWorkerUrl()" class="underline font-semibold cursor-pointer">Weiterleitungsdienst eintragen</button>';
                     return;
                 }
                 document.getElementById('modal-external-link').href = target;
@@ -3046,7 +3089,7 @@
                     ? 'Hinweis: Der Verlag zeigt hier nur einen Teil des Artikels, der Rest ist für Abonnenten.'
                     : '';
             } else {
-                status.innerHTML = 'Der vollständige Text konnte gerade nicht geladen werden. <button onclick="retryFullText()" class="underline font-semibold cursor-pointer">Erneut versuchen</button>';
+                status.innerHTML = 'Der vollständige Text konnte gerade nicht geladen werden. <button onclick="retryFullText()" class="underline font-semibold cursor-pointer">Erneut versuchen</button> · <button onclick="setWorkerUrl()" class="underline font-semibold cursor-pointer">Weiterleitungsdienst eintragen</button>';
             }
         }
 
