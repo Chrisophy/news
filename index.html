@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Universal News — Deutscher & Lokaler Nachrichten-Aggregator</title>
+    <title>Chrisophy News — Deutscher & Lokaler Nachrichten-Aggregator</title>
     
     <!-- Google Fonts: Inter & Merriweather für editorialen Zeitungs-Charakter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,6 +74,74 @@
         .ani-thunder { display: inline-block; animation: thunder-shake 2s infinite; }
         .ani-cloud { display: inline-block; animation: rain-drop 3s infinite ease-in-out; }
 
+
+        /* ===== Chrisophy-Design ===== */
+        body {
+            background-image:
+                radial-gradient(900px 420px at 12% -5%, rgba(9,170,206,.16), transparent 60%),
+                radial-gradient(700px 380px at 95% 8%, rgba(244,216,64,.14), transparent 60%);
+            background-attachment: fixed;
+        }
+        .dark body, html.dark body {
+            background-image:
+                radial-gradient(900px 420px at 12% -5%, rgba(9,170,206,.14), transparent 60%),
+                radial-gradient(700px 380px at 95% 8%, rgba(244,216,64,.06), transparent 60%);
+        }
+        .topbar { background: #042f3c !important; border-bottom: 0 !important; }
+        .hdr {
+            background-color: #077C9C !important;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='70' viewBox='0 0 480 70'%3E%3Cpath d='M0 20 Q30 4 60 20 T120 20 T180 20 T240 20 T300 20 T360 20 T420 20 T480 20' fill='none' stroke='white' stroke-opacity='.10' stroke-width='2'/%3E%3Cpath d='M0 38 Q30 22 60 38 T120 38 T180 38 T240 38 T300 38 T360 38 T420 38 T480 38' fill='none' stroke='white' stroke-opacity='.07' stroke-width='2'/%3E%3Cpath d='M0 56 Q30 40 60 56 T120 56 T180 56 T240 56 T300 56 T360 56 T420 56 T480 56' fill='none' stroke='white' stroke-opacity='.05' stroke-width='2'/%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Crect x='108' y='0' width='44' height='260' rx='22' fill='white' fill-opacity='.035'/%3E%3Crect x='0' y='108' width='260' height='44' rx='22' fill='white' fill-opacity='.035'/%3E%3Ccircle cx='130' cy='130' r='34' fill='%23F4D840' fill-opacity='.08'/%3E%3C/svg%3E"),
+                linear-gradient(120deg, #05607A 0%, #077C9C 50%, #0B6FA8 100%);
+            background-repeat: repeat-x, no-repeat, no-repeat;
+            background-position: left bottom, right -110px center, center;
+            background-size: auto 70px, 260px, cover;
+            border-bottom: 0 !important;
+            border-radius: 0 0 1.75rem 1.75rem;
+            box-shadow: 0 10px 30px -12px rgba(5,96,122,.55);
+        }
+        .dark .hdr {
+            background-color: #0A1317 !important;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='70' viewBox='0 0 480 70'%3E%3Cpath d='M0 20 Q30 4 60 20 T120 20 T180 20 T240 20 T300 20 T360 20 T420 20 T480 20' fill='none' stroke='white' stroke-opacity='.07' stroke-width='2'/%3E%3Cpath d='M0 38 Q30 22 60 38 T120 38 T180 38 T240 38 T300 38 T360 38 T420 38 T480 38' fill='none' stroke='white' stroke-opacity='.05' stroke-width='2'/%3E%3C/svg%3E"),
+                linear-gradient(120deg, #0A1317 0%, #0B2733 55%, #0A3A4F 100%);
+            background-repeat: repeat-x, no-repeat;
+            background-position: left bottom, center;
+            background-size: auto 70px, cover;
+        }
+        .hdr h1, .hdr h1 span { color: #fff !important; }
+        .hdr h1 span:last-child { color: #F4D840 !important; }
+        .hdr p { color: rgba(255,255,255,.78) !important; }
+        .hdr button.bg-slate-100, .hdr button[class*="bg-slate-100"] {
+            background: rgba(255,255,255,.16) !important; color: #fff !important;
+            backdrop-filter: blur(4px);
+        }
+        .hdr button.bg-slate-100:hover { background: rgba(255,255,255,.28) !important; }
+        .hdr button svg { color: #fff !important; }
+        .hdr [data-bookmarks-btn] svg { color: #F4D840 !important; }
+        .hdr #active-sources-badge { background: #fff !important; color: #05607A !important; }
+        .hdr #search-input { background: rgba(255,255,255,.96) !important; border-radius: 9999px; box-shadow: 0 4px 14px -6px rgba(0,0,0,.35); }
+        .dark .hdr #search-input { background: rgba(17,30,36,.92) !important; }
+        .hdr #clear-search-btn svg, .hdr #search-input ~ svg { color: #64748b !important; }
+        .hdr nav { border-color: rgba(255,255,255,.18) !important; }
+        .hdr .holiday-dot { border-color: #077C9C !important; }
+        .hdr [data-bookmarks-btn].ring-2 { box-shadow: 0 0 0 2px #F4D840; }
+
+        .news-card, .news-row {
+            position: relative;
+            overflow: hidden;
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+        .news-card::before, .news-row::before {
+            content: '';
+            position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+            background: var(--acc, #09AACE);
+        }
+        .news-card { box-shadow: 0 3px 14px -6px rgba(5,96,122,.22); }
+        .news-card:hover { transform: translateY(-3px); box-shadow: 0 16px 32px -14px rgba(5,96,122,.38); }
+        .news-row:hover { box-shadow: 0 8px 20px -12px rgba(5,96,122,.35); }
+
         /* Line Clamp Fallbacks */
         .line-clamp-2 {
             display: -webkit-box;
@@ -92,7 +160,7 @@
 <body class="bg-editorial-paper text-editorial-ink dark:bg-editorial-darkBg dark:text-slate-100 min-h-screen flex flex-col antialiased selection:bg-brand-yellow selection:text-black">
 
     <!-- Top Status & Datum Bar -->
-    <div class="bg-black text-slate-300 text-xs py-1.5 px-4 border-b-4 border-brand-yellow">
+    <div class="topbar bg-black text-slate-300 text-xs py-1.5 px-4">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-3">
                 <span id="current-date" class="font-medium text-slate-200">Mittwoch, 25. November 2026</span>
@@ -113,19 +181,23 @@
     </div>
 
     <!-- Haupt-Header (Masthead) -->
-    <header class="bg-white dark:bg-editorial-darkCard border-b-4 border-brand sticky top-0 z-30 shadow-xs transition-transform duration-300">
+    <header class="hdr bg-white dark:bg-editorial-darkCard border-b-4 border-brand sticky top-0 z-30 shadow-xs transition-transform duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 
                 <!-- Logo & Untertitel -->
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3 cursor-pointer" onclick="resetAllFilters()">
-                        <div class="w-10 h-10 rounded-xl bg-brand text-black border-2 border-black flex items-center justify-center shadow-sm">
-                            <i data-lucide="newspaper" class="w-6 h-6"></i>
+                        <div class="w-11 h-11 rounded-2xl bg-white shadow-lg flex items-center justify-center shrink-0">
+                            <svg viewBox="0 0 40 40" class="w-8 h-8" aria-hidden="true">
+                                <rect x="16" y="3" width="8" height="34" rx="4" fill="#077C9C"/>
+                                <rect x="3" y="16" width="34" height="8" rx="4" fill="#09AACE"/>
+                                <circle cx="20" cy="20" r="6.5" fill="#F4D840" stroke="#0A0A0A" stroke-width="2"/>
+                            </svg>
                         </div>
                         <div>
                             <h1 class="font-serif text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white leading-none">
-                                UNIVERSAL <span class="text-brand-dark dark:text-brand">NEWS</span>
+                                CHRISOPHY <span class="text-brand-dark dark:text-brand">NEWS</span>
                             </h1>
                             <p class="hidden sm:block text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium tracking-wide uppercase">
                                 Deutschland, Welt & Lokal (Niederrhein &amp; Düsseldorf)
@@ -135,6 +207,10 @@
 
                     <!-- Mobile Action Buttons -->
                     <div class="flex md:hidden items-center gap-2">
+                        <button onclick="openHolidayModal()" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer " title="Feiertage NRW">
+                            <i data-lucide="calendar-days" class="w-5 h-5 text-brand-dark dark:text-brand"></i>
+                            <span class="holiday-dot hidden absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-rose-500 border-2 border-white dark:border-slate-800"></span>
+                        </button>
                         <button data-bookmarks-btn onclick="toggleBookmarksView()" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer " title="Merkliste">
                             <i data-lucide="bookmark" class="w-5 h-5 text-amber-600 dark:text-amber-400"></i>
                             <span class="bookmark-count hidden absolute -top-1 -right-1 min-w-[1.1rem] h-[1.1rem] px-1 text-[10px] leading-[1.1rem] text-center rounded-full bg-amber-500 text-black font-bold">0</span>
@@ -168,7 +244,11 @@
                         </button>
                     </div>
 
-                    <button data-bookmarks-btn onclick="toggleBookmarksView()" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer hidden md:flex shrink-0" title="Merkliste">
+                    <button onclick="openHolidayModal()" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer hidden md:flex shrink-0" title="Feiertage NRW">
+                            <i data-lucide="calendar-days" class="w-5 h-5 text-brand-dark dark:text-brand"></i>
+                            <span class="holiday-dot hidden absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-rose-500 border-2 border-white dark:border-slate-800"></span>
+                        </button>
+                        <button data-bookmarks-btn onclick="toggleBookmarksView()" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer hidden md:flex shrink-0" title="Merkliste">
                             <i data-lucide="bookmark" class="w-5 h-5 text-amber-600 dark:text-amber-400"></i>
                             <span class="bookmark-count hidden absolute -top-1 -right-1 min-w-[1.1rem] h-[1.1rem] px-1 text-[10px] leading-[1.1rem] text-center rounded-full bg-amber-500 text-black font-bold">0</span>
                         </button>
@@ -202,6 +282,17 @@
     <!-- Hauptbereich -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
         
+        <!-- Feiertags-Erinnerung -->
+        <div id="holiday-banner" class="hidden mb-4 rounded-2xl bg-brand-light dark:bg-brand-darker/40 border border-brand/50 p-3.5 sm:px-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="openHolidayModal()">
+                <i data-lucide="calendar-check" class="w-5 h-5 text-brand-dark dark:text-brand shrink-0"></i>
+                <p id="holiday-banner-text" class="text-sm font-semibold text-slate-800 dark:text-slate-100"></p>
+            </div>
+            <button onclick="dismissHolidayBanner()" class="text-slate-500 hover:text-slate-900 dark:hover:text-white shrink-0 p-1 cursor-pointer" title="Ausblenden">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
         <!-- Eilmeldungs-Banner (falls aktiv) -->
         <div id="breaking-banner" class="hidden mb-6 rounded-2xl bg-brand-yellow text-black border-2 border-black p-3.5 sm:px-5 shadow-md flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 overflow-hidden">
@@ -350,7 +441,7 @@
     <footer class="bg-white dark:bg-editorial-darkCard border-t border-slate-200 dark:border-editorial-darkBorder mt-12 py-8 px-4">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
             <div>
-                <span class="font-serif font-bold text-slate-800 dark:text-slate-200 text-sm">UNIVERSAL NEWS</span>
+                <span class="font-serif font-bold text-slate-800 dark:text-slate-200 text-sm">CHRISOPHY NEWS</span>
                 <span class="mx-2">•</span>
                 <span>Freie & gefilterte deutsche Portale plus lokale Nachrichten aus Willich, Kaarst, Meerbusch, Düsseldorf, Neuss, Krefeld, Viersen, Tönisvorst, Kempen und Mönchengladbach.</span>
             </div>
@@ -431,6 +522,19 @@
     <!-- ===================================================================== -->
     <!-- MODAL 2: QUELLEN & RSS-FEEDS VERWALTEN                                -->
     <!-- ===================================================================== -->
+    <div id="holiday-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs" onclick="closeModalOnBackdrop(event, 'holiday-modal')">
+        <div class="bg-white dark:bg-editorial-darkCard border border-slate-200 dark:border-editorial-darkBorder rounded-2xl max-w-md w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Feiertage in NRW</h3>
+                <button onclick="closeHolidayModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="holiday-list" class="p-3 overflow-y-auto space-y-1.5"></div>
+            <p class="px-5 py-3 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">Ein Tag vorher erscheint oben eine Erinnerung. Mit Punkt markiert: gesetzlicher Feiertag.</p>
+        </div>
+    </div>
+
     <div id="share-modal" class="fixed inset-0 z-[60] hidden items-end sm:items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs" onclick="closeModalOnBackdrop(event, 'share-modal')">
         <div class="bg-white dark:bg-editorial-darkCard border border-slate-200 dark:border-editorial-darkBorder rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
             <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
@@ -1223,6 +1327,8 @@
         function initApp() {
             const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
             document.getElementById('current-date').textContent = new Date().toLocaleDateString('de-DE', dateOptions);
+            try { renderHolidays(); } catch (e) { console.error('Feiertage:', e); }
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) { try { renderHolidays(); } catch (e) {} } });
 
             if (localStorage.getItem('un_theme') === 'dark' || (!localStorage.getItem('un_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                 document.documentElement.classList.add('dark');
@@ -1714,11 +1820,11 @@
             container.innerHTML = CATEGORIES.map(cat => {
                 const isActive = !state.showBookmarksOnly && state.selectedCategory === cat.id;
                 const activeClasses = isActive
-                    ? 'bg-black text-brand-yellow dark:bg-brand-yellow dark:text-black font-semibold shadow-2xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium';
+                    ? 'bg-white text-brand-darker dark:bg-brand-yellow dark:text-black font-bold shadow-md'
+                    : 'text-white/85 hover:bg-white/15 font-medium';
 
                 return `
-                    <button data-active="${isActive ? '1' : '0'}" onclick="selectCategory('${cat.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition shrink-0 cursor-pointer ${activeClasses}">
+                    <button data-active="${isActive ? '1' : '0'}" onclick="selectCategory('${cat.id}')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm transition shrink-0 cursor-pointer ${activeClasses}">
                         <i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i>
                         <span>${cat.label}</span>
                     </button>
@@ -1804,6 +1910,17 @@
             lucide.createIcons();
         }
 
+        function catAccent(article) {
+            const c = ((article.category || '') + '').toLowerCase();
+            if (c.includes('sport')) return '#16a34a';
+            if (c.includes('politik')) return '#2563eb';
+            if (c.includes('wirtschaft')) return '#d97706';
+            if (c.includes('blaulicht') || c.includes('polizei')) return '#dc2626';
+            if (c.includes('kultur')) return '#9333ea';
+            if (c.includes('techno') || c.includes('digital')) return '#0891b2';
+            return '#09AACE';
+        }
+
         function createCardHTML(article) {
             const isBookmarked = state.bookmarks.some(b => b.id === article.id);
             const isRead = state.readIds.includes(article.id);
@@ -1818,7 +1935,7 @@
                 : `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40">Frei</span>`;
 
             return `
-                <article class="group bg-white dark:bg-editorial-darkCard rounded-2xl border ${article.isBreaking ? 'border-brand-yellow ring-2 ring-brand-yellow/50' : 'border-slate-200 dark:border-editorial-darkBorder'} p-5 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-600 transition-all duration-200 ${isRead ? 'opacity-80' : ''}">
+                <article style="--acc:${catAccent(article)}" class="news-card group bg-white dark:bg-editorial-darkCard rounded-2xl border ${article.isBreaking ? 'border-brand-yellow ring-2 ring-brand-yellow/50' : 'border-slate-200 dark:border-editorial-darkBorder'} p-5 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-600 transition-all duration-200 ${isRead ? 'opacity-80' : ''}">
                     <div>
                         <!-- Obere Metazeile: Quelle & Region -->
                         <div class="flex items-center justify-between gap-2 mb-3">
@@ -1841,7 +1958,7 @@
 
                         <!-- Kategorie & Zeit -->
                         <div class="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500 mb-2">
-                            <span class="font-semibold text-brand-dark dark:text-brand">${article.category}</span>
+                            <span class="font-bold" style="color:var(--acc)">${article.category}</span>
                             <span>•</span>
                             <span>${timeAgo}</span>
                             ${isRead ? '<span class="ml-auto text-[11px] text-slate-400 flex items-center gap-1"><i data-lucide="check" class="w-3 h-3"></i> Gelesen</span>' : ''}
@@ -1879,7 +1996,7 @@
             const timeStr = new Date(article.timestamp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
             return `
-                <article class="bg-white dark:bg-editorial-darkCard rounded-xl border ${article.isBreaking ? 'border-brand-yellow' : 'border-slate-200 dark:border-editorial-darkBorder'} px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-300 dark:hover:border-slate-600 transition ${isRead ? 'opacity-75' : ''}">
+                <article style="--acc:${catAccent(article)}" class="news-row bg-white dark:bg-editorial-darkCard rounded-xl border ${article.isBreaking ? 'border-brand-yellow' : 'border-slate-200 dark:border-editorial-darkBorder'} px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-300 dark:hover:border-slate-600 transition ${isRead ? 'opacity-75' : ''}">
                     <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4 flex-1 min-w-0">
                         <div class="flex items-center gap-2 shrink-0">
                             <span class="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400 w-11">${timeStr}</span>
@@ -2176,6 +2293,120 @@
             if (banner.dataset.articleId) {
                 openArticleModal(banner.dataset.articleId);
             }
+        }
+
+        function osterSonntag(jahr) {
+            const a = jahr % 19, b = Math.floor(jahr / 100), c = jahr % 100;
+            const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+            const g = Math.floor((b - f + 1) / 3);
+            const hh = (19 * a + b - d - g + 15) % 30;
+            const i = Math.floor(c / 4), k = c % 4;
+            const l = (32 + 2 * e + 2 * i - hh - k) % 7;
+            const m = Math.floor((a + 11 * hh + 22 * l) / 451);
+            const monat = Math.floor((hh + l - 7 * m + 114) / 31);
+            const tag = ((hh + l - 7 * m + 114) % 31) + 1;
+            return new Date(jahr, monat - 1, tag);
+        }
+
+        function feiertageFuerJahr(jahr) {
+            const ost = osterSonntag(jahr);
+            const von = (tage) => new Date(ost.getFullYear(), ost.getMonth(), ost.getDate() + tage);
+            const fest = (m, t) => new Date(jahr, m - 1, t);
+            const mai1 = new Date(jahr, 4, 1);
+            const muttertag = new Date(jahr, 4, 1 + ((7 - mai1.getDay()) % 7) + 7);
+            return [
+                { name: 'Neujahr', datum: fest(1, 1), gesetzlich: true },
+                { name: 'Rosenmontag', datum: von(-48), gesetzlich: false, hinweis: 'Karnevalsumzüge, vielerorts Verkehrseinschränkungen' },
+                { name: 'Karfreitag', datum: von(-2), gesetzlich: true },
+                { name: 'Ostersonntag', datum: von(0), gesetzlich: false },
+                { name: 'Ostermontag', datum: von(1), gesetzlich: true },
+                { name: 'Tag der Arbeit', datum: fest(5, 1), gesetzlich: true },
+                { name: 'Muttertag', datum: muttertag, gesetzlich: false },
+                { name: 'Christi Himmelfahrt', datum: von(39), gesetzlich: true },
+                { name: 'Pfingstsonntag', datum: von(49), gesetzlich: false },
+                { name: 'Pfingstmontag', datum: von(50), gesetzlich: true },
+                { name: 'Fronleichnam', datum: von(60), gesetzlich: true },
+                { name: 'Tag der Deutschen Einheit', datum: fest(10, 3), gesetzlich: true },
+                { name: 'Allerheiligen', datum: fest(11, 1), gesetzlich: true },
+                { name: 'Sankt Martin', datum: fest(11, 11), gesetzlich: false, hinweis: 'Martinszüge am Niederrhein' },
+                { name: 'Nikolaus', datum: fest(12, 6), gesetzlich: false },
+                { name: 'Heiligabend', datum: fest(12, 24), gesetzlich: false, hinweis: 'Geschäfte schließen meist früher' },
+                { name: '1. Weihnachtstag', datum: fest(12, 25), gesetzlich: true },
+                { name: '2. Weihnachtstag', datum: fest(12, 26), gesetzlich: true },
+                { name: 'Silvester', datum: fest(12, 31), gesetzlich: false, hinweis: 'Geschäfte schließen meist früher' }
+            ];
+        }
+
+        function kommendeFeiertage(anzahl) {
+            const jetzt = new Date();
+            const heute = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
+            const alle = [...feiertageFuerJahr(heute.getFullYear()), ...feiertageFuerJahr(heute.getFullYear() + 1)]
+                .map(f => ({ ...f, tage: Math.round((f.datum - heute) / 86400000) }))
+                .filter(f => f.tage >= 0)
+                .sort((a, b) => a.datum - b.datum);
+            return alle.slice(0, anzahl);
+        }
+
+        function feiertagDistanzText(tage) {
+            if (tage === 0) return 'heute';
+            if (tage === 1) return 'morgen';
+            return 'in ' + tage + ' Tagen';
+        }
+
+        function renderHolidays() {
+            const naechste = kommendeFeiertage(12);
+            const dringend = naechste.filter(f => f.tage <= 1);
+            document.querySelectorAll('.holiday-dot').forEach(el => el.classList.toggle('hidden', dringend.length === 0));
+
+            const banner = document.getElementById('holiday-banner');
+            let gezeigt = null;
+            try { gezeigt = localStorage.getItem('un_holiday_dismissed'); } catch (e) {}
+            const f = dringend[0];
+            if (f) {
+                const key = f.datum.toDateString() + '|' + f.name + '|' + f.tage;
+                if (gezeigt !== key) {
+                    const art = f.gesetzlich ? 'gesetzlicher Feiertag in NRW' : (f.hinweis || 'Besonderer Tag');
+                    document.getElementById('holiday-banner-text').textContent =
+                        (f.tage === 0 ? 'Heute' : 'Morgen') + ': ' + f.name + ' (' + art + ')';
+                    banner.dataset.key = key;
+                    banner.classList.remove('hidden');
+                } else {
+                    banner.classList.add('hidden');
+                }
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            const liste = document.getElementById('holiday-list');
+            liste.innerHTML = naechste.map(x => `
+                <div class="flex items-center gap-3 px-3 py-2.5 rounded-xl ${x.tage <= 1 ? 'bg-brand-light dark:bg-brand-darker/40' : 'bg-slate-50 dark:bg-slate-800/50'}">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0 ${x.gesetzlich ? 'bg-rose-500' : 'bg-slate-300 dark:bg-slate-600'}"></span>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-semibold text-slate-900 dark:text-white">${x.name}</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">${x.datum.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${x.hinweis ? ' · ' + x.hinweis : ''}</p>
+                    </div>
+                    <span class="text-xs font-semibold text-brand-dark dark:text-brand shrink-0">${feiertagDistanzText(x.tage)}</span>
+                </div>`).join('');
+        }
+
+        function dismissHolidayBanner() {
+            const banner = document.getElementById('holiday-banner');
+            try { localStorage.setItem('un_holiday_dismissed', banner.dataset.key || ''); } catch (e) {}
+            banner.classList.add('hidden');
+        }
+
+        function openHolidayModal() {
+            renderHolidays();
+            const modal = document.getElementById('holiday-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeHolidayModal() {
+            const modal = document.getElementById('holiday-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
         }
 
         let shareArticleId = null;
