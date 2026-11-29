@@ -168,10 +168,30 @@
         article.news-card [class*="text-[10px]"] { font-size: .78rem; }
         article.news-row h2, article.news-row h3 { font-size: 1.2rem; }
         .hdr > div, .topbar > div { max-width: calc(80rem / .88); }
-        @media (max-width: 640px) {
-            .hdr h1 { font-size: 1.3rem !important; white-space: nowrap; }
-            .hdr button.p-2\.5 { padding: .5rem !important; }
+        .hdr h1 { font-size: 2.45rem !important; line-height: 1 !important; white-space: nowrap; letter-spacing: -.015em; }
+        @media (max-width: 767px) {
+            .hdr-logo { width: 100%; }
+            .hdr-mbtns { width: 100%; justify-content: space-between; }
+            .hdr-mbtns button { padding: .6rem .95rem !important; }
         }
+        @media (max-width: 400px) {
+            .hdr h1 { font-size: 2.2rem !important; }
+            .hdr-mbtns button { padding: .55rem .8rem !important; }
+        }
+
+        /* ===== Silvester-Countdown ===== */
+        .sv-card { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem .9rem; padding: .55rem .9rem; border-radius: 1rem; color: #fff;
+            background: linear-gradient(120deg, #0A1317 0%, #0B2733 55%, #0A3A4F 100%); border: 1px solid rgba(244,216,64,.4); box-shadow: 0 3px 14px -6px rgba(5,96,122,.4); }
+        .sv-card.hidden { display: none; }
+        .sv-title { font-weight: 700; font-size: 1.1rem; line-height: 1.25; }
+        .sv-sub { display: block; font-weight: 500; font-size: .85rem; color: rgba(255,255,255,.7); }
+        .sv-time { display: flex; gap: .4rem; }
+        .sv-unit { min-width: 3.2rem; text-align: center; padding: .25rem .45rem; border-radius: .65rem; background: rgba(255,255,255,.09); }
+        .sv-num { display: block; font-weight: 900; font-size: 1.45rem; line-height: 1.1; color: #F4D840; font-variant-numeric: tabular-nums; }
+        .sv-lbl { display: block; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+        .sv-card.sv-wide .sv-time { width: 100%; }
+        .sv-card.sv-wide .sv-unit { flex: 1; }
+        @media (min-width: 520px) { .sv-card.sv-wide .sv-time { width: auto; } .sv-card.sv-wide .sv-unit { flex: none; } }
 
         html:not(.dark) body { background-color: #D9E3E7 !important; }
         html:not(.dark) body {
@@ -241,8 +261,8 @@
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 
                 <!-- Logo & Untertitel -->
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3 cursor-pointer" onclick="resetAllFilters()">
+                <div class="flex flex-wrap items-center justify-between gap-y-2.5">
+                    <div class="hdr-logo flex items-center gap-3 cursor-pointer" onclick="resetAllFilters()">
                         <div class="w-11 h-11 rounded-2xl bg-white shadow-lg flex items-center justify-center shrink-0">
                             <svg viewBox="0 0 40 40" class="w-8 h-8" aria-hidden="true">
                                 <rect x="16" y="3" width="8" height="34" rx="4" fill="#077C9C"/>
@@ -251,9 +271,7 @@
                             </svg>
                         </div>
                         <div>
-                            <h1 class="font-serif text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white leading-none">
-                                CHRISOPHY <span class="text-brand-dark dark:text-brand">NEWS</span>
-                            </h1>
+                            <h1 class="font-serif font-black tracking-tight text-slate-900 dark:text-white leading-none">Chrisophy <span class="text-brand-dark dark:text-brand">News</span></h1>
                             <p class="hidden sm:block text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium tracking-wide uppercase">
                                 Deutschland, Welt & Lokal (Niederrhein &amp; Düsseldorf)
                             </p>
@@ -261,7 +279,7 @@
                     </div>
 
                     <!-- Mobile Action Buttons -->
-                    <div class="flex md:hidden items-center gap-2">
+                    <div class="hdr-mbtns flex md:hidden items-center gap-2">
                         <button onclick="openHolidayModal()" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer " title="Feiertage NRW">
                             <i data-lucide="calendar-days" class="w-5 h-5 text-brand-dark dark:text-brand"></i>
                             <span class="holiday-dot hidden absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-rose-500 border-2 border-white dark:border-slate-800"></span>
@@ -337,6 +355,9 @@
     <!-- Hauptbereich -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3">
         
+        <!-- Silvester-Countdown -->
+        <div id="silvester-card" class="sv-card hidden mb-3"></div>
+
         <!-- Feiertags-Erinnerung -->
         <div id="holiday-banner" class="hidden mb-4 rounded-2xl bg-brand-light dark:bg-brand-darker/40 border border-brand/50 p-3.5 sm:px-5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="openHolidayModal()">
@@ -503,14 +524,15 @@
     <footer class="bg-white dark:bg-editorial-darkCard border-t border-slate-200 dark:border-editorial-darkBorder mt-12 py-8 px-4">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
             <div>
-                <span class="font-serif font-bold text-slate-800 dark:text-slate-200 text-sm">CHRISOPHY NEWS</span>
-                <span class="mx-2">•</span>
                 <span>Freie & gefilterte Nachrichten aus Düsseldorf, Kaarst, Kempen, Krefeld, Meerbusch, Mönchengladbach, Neuss, Viersen und Willich.</span>
             </div>
             <div class="flex items-center gap-4">
                 <button onclick="markAllAsRead()" class="hover:text-slate-800 dark:hover:text-slate-200 underline cursor-pointer">Alle als gelesen markieren</button>
                 <button onclick="openSourcesModal()" class="hover:text-slate-800 dark:hover:text-slate-200 underline cursor-pointer">Quellen & Filter verwalten</button>
             </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-8 text-center">
+            <a href="https://chrisophy.github.io/home" target="_blank" rel="noopener" class="text-sm font-semibold text-brand-dark dark:text-brand underline hover:opacity-80">https://chrisophy.github.io/home</a>
         </div>
     </footer>
 
@@ -604,6 +626,7 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
+            <div class="px-3 pt-3"><div id="silvester-modal-card" class="sv-card sv-wide"></div></div>
             <div id="holiday-list" class="p-3 overflow-y-auto space-y-1.5"></div>
             <p class="px-5 py-3 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">Ein Tag vorher erscheint oben eine Erinnerung. Mit Punkt markiert: gesetzlicher Feiertag.</p>
         </div>
@@ -1393,6 +1416,7 @@
             const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
             document.getElementById('current-date').textContent = new Date().toLocaleDateString('de-DE', dateOptions);
             try { renderHolidays(); } catch (e) { console.error('Feiertage:', e); }
+            try { setInterval(updateSilvesterCountdown, 1000); } catch (e) {}
             updateInstallButton();
             document.addEventListener('visibilitychange', () => { if (!document.hidden) { try { renderHolidays(); } catch (e) {} } });
 
@@ -2473,7 +2497,49 @@
             return 'in ' + tage + ' Tagen';
         }
 
+        function silvesterInfo(jetzt) {
+            const j = jetzt.getFullYear(), m = jetzt.getMonth(), t = jetzt.getDate();
+            if (m === 0 && t === 1) return { modus: 'neujahr', jahr: j };
+            const ziel = new Date(j + 1, 0, 1, 0, 0, 0);
+            return { modus: 'countdown', jahr: j + 1, ziel, ms: ziel - jetzt, silvester: m === 11 && t === 31, dezember: m === 11 };
+        }
+
+        function silvesterEinheit(zahl, label) {
+            return '<span class="sv-unit"><span class="sv-num">' + String(zahl).padStart(2, '0') + '</span><span class="sv-lbl">' + label + '</span></span>';
+        }
+
+        function silvesterHtml(info) {
+            if (info.modus === 'neujahr') {
+                return '<div class="sv-title">🎉 Frohes neues Jahr ' + info.jahr + '!</div>';
+            }
+            const gesamt = Math.max(0, Math.floor(info.ms / 1000));
+            const tage = Math.floor(gesamt / 86400);
+            const std = Math.floor((gesamt % 86400) / 3600);
+            const min = Math.floor((gesamt % 3600) / 60);
+            const sek = gesamt % 60;
+            const titel = info.silvester ? '🎆 Heute ist Silvester!' : '🎆 Silvester-Countdown';
+            const sub = 'bis Neujahr ' + info.jahr;
+            let einheiten = '';
+            if (tage > 0) einheiten += silvesterEinheit(tage, tage === 1 ? 'Tag' : 'Tage');
+            einheiten += silvesterEinheit(std, 'Std') + silvesterEinheit(min, 'Min') + silvesterEinheit(sek, 'Sek');
+            return '<div class="sv-title">' + titel + '<span class="sv-sub">' + sub + '</span></div><div class="sv-time">' + einheiten + '</div>';
+        }
+
+        function updateSilvesterCountdown() {
+            const info = silvesterInfo(new Date());
+            const karte = document.getElementById('silvester-card');
+            if (karte) {
+                const zeigen = info.modus === 'neujahr' || info.dezember;
+                karte.classList.toggle('hidden', !zeigen);
+                if (zeigen) karte.innerHTML = silvesterHtml(info);
+            }
+            const modalKarte = document.getElementById('silvester-modal-card');
+            const modal = document.getElementById('holiday-modal');
+            if (modalKarte && modal && !modal.classList.contains('hidden')) modalKarte.innerHTML = silvesterHtml(info);
+        }
+
         function renderHolidays() {
+            updateSilvesterCountdown();
             const naechste = kommendeFeiertage(12);
             const dringend = naechste.filter(f => f.tage <= 1);
             document.querySelectorAll('.holiday-dot').forEach(el => el.classList.toggle('hidden', dringend.length === 0));
