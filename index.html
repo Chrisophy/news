@@ -2,7 +2,7 @@
 <html lang="de" class="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Chrisophy News — Deutscher & Lokaler Nachrichten-Aggregator</title>
     <meta name="theme-color" content="#077C9C">
     <meta name="application-name" content="Chrisophy News">
@@ -178,6 +178,38 @@
             .hdr h1 { font-size: 2.2rem !important; }
             .hdr-mbtns button { padding: .55rem .8rem !important; }
         }
+
+        /* ===== Vollbild / Querformat ===== */
+        body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+        .topbar { padding-top: env(safe-area-inset-top, 0px); }
+        @media (orientation: landscape) and (max-height: 520px) {
+            header.hdr { position: relative !important; }
+            #to-top-btn { width: 2.7rem; height: 2.7rem; }
+        }
+
+        /* ===== Neu / Vorlesen / Stumm ===== */
+        .new-pill { display: inline-block; padding: .02rem .45rem; border-radius: .4rem; background: #F4D840; color: #1a1a1a; font-family: Inter, sans-serif; font-weight: 800; font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; vertical-align: middle; }
+        .info-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .7rem; border-radius: 9999px; font-size: .95rem; font-weight: 600; cursor: pointer; border: 1px solid transparent; line-height: 1.3; }
+        .info-chip.chip-new { border-color: #C9A800; color: #7a6000; background: rgba(244,216,64,.2); }
+        .dark .info-chip.chip-new { color: #F4D840; border-color: rgba(244,216,64,.6); }
+        .info-chip.chip-new.on { background: #F4D840; color: #1a1a1a; border-color: #F4D840; }
+        .info-chip.chip-muted { background: rgba(100,116,139,.16); }
+        .tts-btn .tts-off { display: none; }
+        .tts-btn.speaking .tts-on { display: none; }
+        .tts-btn.speaking .tts-off { display: inline-block; }
+        .tts-btn.speaking { color: #09AACE !important; background: rgba(9,170,206,.15); }
+        .mute-chip { display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .4rem .25rem .8rem; border-radius: 9999px; background: rgba(100,116,139,.18); font-size: 1rem; font-weight: 600; }
+        .mute-chip button { width: 1.6rem; height: 1.6rem; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; background: rgba(100,116,139,.25); cursor: pointer; line-height: 1; }
+        .mute-sugg { padding: .2rem .7rem; border-radius: 9999px; border: 1px dashed rgba(100,116,139,.6); font-size: .95rem; cursor: pointer; }
+
+        /* ===== Nach-oben-Knopf ===== */
+        #to-top-btn { position: fixed; right: 1rem; bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); z-index: 45; width: 3.1rem; height: 3.1rem;
+            display: flex; align-items: center; justify-content: center; border-radius: 9999px; border: 2px solid rgba(255,255,255,.55);
+            background: #077C9C; color: #fff; cursor: pointer; box-shadow: 0 8px 22px -6px rgba(0,0,0,.5);
+            opacity: 0; transform: translateY(10px) scale(.9); pointer-events: none; transition: opacity .25s ease, transform .25s ease, bottom .2s ease; }
+        #to-top-btn.show { opacity: 1; transform: none; pointer-events: auto; }
+        #to-top-btn svg { color: #fff !important; }
+        #to-top-btn.radio-up { bottom: calc(5.4rem + env(safe-area-inset-bottom, 0px)); }
 
         /* ===== Silvester-Countdown ===== */
         .sv-card { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem .9rem; padding: .55rem .9rem; border-radius: 1rem; color: #fff;
@@ -443,6 +475,12 @@
                 </div>
             </div>
 
+            <!-- Info-Zeile: Neu seit letztem Besuch / ausgeblendet -->
+            <div id="info-row" class="hidden bm-hide pt-1.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 flex-wrap">
+                <button id="chip-new" onclick="toggleOnlyNew()" class="info-chip chip-new hidden" title="Nur neue Meldungen seit deinem letzten Besuch zeigen"></button>
+                <button id="chip-muted" onclick="openMuteModal()" class="info-chip chip-muted text-slate-600 dark:text-slate-300 hidden" title="Stummgeschaltete Themen verwalten"></button>
+            </div>
+
             <!-- Orts-Auswahl (Umkreis & Kreise) -->
             <div class="bm-hide pt-1.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 overflow-x-auto no-scrollbar">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 shrink-0 mr-1 flex items-center gap-1">
@@ -526,8 +564,9 @@
             <div>
                 <span>Freie & gefilterte Nachrichten aus Düsseldorf, Kaarst, Kempen, Krefeld, Meerbusch, Mönchengladbach, Neuss, Viersen und Willich.</span>
             </div>
-            <div class="flex items-center gap-4">
+            <div class="flex items-center justify-center gap-x-4 gap-y-2 flex-wrap">
                 <button onclick="markAllAsRead()" class="hover:text-slate-800 dark:hover:text-slate-200 underline cursor-pointer">Alle als gelesen markieren</button>
+                <button onclick="openMuteModal()" class="hover:text-slate-800 dark:hover:text-slate-200 underline cursor-pointer">Themen stummschalten</button>
                 <button onclick="openSourcesModal()" class="hover:text-slate-800 dark:hover:text-slate-200 underline cursor-pointer">Quellen & Filter verwalten</button>
             </div>
         </div>
@@ -548,6 +587,9 @@
                     <!-- Quelle & Region Badges -->
                 </div>
                 <div class="flex items-center gap-1.5">
+                    <button id="modal-tts-btn" data-tts-id="" onclick="speakModal()" class="tts-btn p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition cursor-pointer" title="Vorlesen">
+                        <i data-lucide="volume-2" class="tts-on w-5 h-5"></i><i data-lucide="square" class="tts-off w-5 h-5"></i>
+                    </button>
                     <button id="modal-bookmark-btn" onclick="toggleModalBookmark()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition cursor-pointer" title="Auf Merkliste speichern">
                         <i data-lucide="bookmark" class="w-5 h-5"></i>
                     </button>
@@ -629,6 +671,26 @@
             <div class="px-3 pt-3"><div id="silvester-modal-card" class="sv-card sv-wide"></div></div>
             <div id="holiday-list" class="p-3 overflow-y-auto space-y-1.5"></div>
             <p class="px-5 py-3 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">Ein Tag vorher erscheint oben eine Erinnerung. Mit Punkt markiert: gesetzlicher Feiertag.</p>
+        </div>
+    </div>
+
+    <div id="mute-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs" onclick="closeModalOnBackdrop(event, 'mute-modal')">
+        <div class="bg-white dark:bg-editorial-darkCard border border-slate-200 dark:border-editorial-darkBorder rounded-2xl max-w-md w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Themen stummschalten</h3>
+                <button onclick="closeMuteModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-4 overflow-y-auto space-y-3">
+                <p class="text-sm text-slate-600 dark:text-slate-300">Meldungen, in deren Schlagzeile oder Anreißer eines dieser Wörter vorkommt, werden ausgeblendet. Die Merkliste und die Suche zeigen weiterhin alles.</p>
+                <form onsubmit="addMutedWord(event)" class="flex gap-2">
+                    <input id="mute-input" type="text" autocomplete="off" placeholder="Wort, z. B. Horoskop" class="flex-1 min-w-0 px-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-brand text-slate-900 dark:text-white">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-brand-dark hover:bg-brand-darker text-white text-sm font-semibold shrink-0 cursor-pointer">Hinzufügen</button>
+                </form>
+                <div id="mute-suggest" class="flex flex-wrap gap-1.5"></div>
+                <div id="mute-list" class="flex flex-wrap gap-2"></div>
+            </div>
         </div>
     </div>
 
@@ -800,6 +862,10 @@
     </div>
 
     <!-- Toast Benachrichtigung (statt alert) -->
+    <button id="to-top-btn" type="button" onclick="scrollNachOben()" aria-label="Nach oben" title="Nach oben">
+        <i data-lucide="arrow-up" class="w-6 h-6"></i>
+    </button>
+
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- ===================================================================== -->
@@ -1459,6 +1525,8 @@
 
                 const savedRead = JSON.parse(localStorage.getItem('un_read'));
                 state.readIds = Array.isArray(savedRead) ? savedRead : [];
+                loadMuted();
+                initVisitTracking();
 
                 const savedSort = localStorage.getItem('un_sort');
                 if (savedSort) {
@@ -1818,6 +1886,7 @@
         function getFilteredAndSortedArticles() {
             const enabledSourceIds = new Set(state.sources.filter(s => s.enabled).map(s => s.id));
             let blockedByPaywallCount = 0;
+            let mutedCount = 0, newCount = 0;
 
             const baseArticles = state.showBookmarksOnly
                 ? state.bookmarks.map(b => state.articles.find(a => a.id === b.id) || b)
@@ -1871,8 +1940,15 @@
                     }
                 }
 
+                if (state.searchQuery.trim() === '' && isMuted(article)) { mutedCount++; return false; }
+                const istNeu = isNewArticle(article);
+                if (istNeu) newCount++;
+                if (state.onlyNew && !istNeu) return false;
+
                 return true;
             });
+            state.mutedCount = mutedCount;
+            state.newCount = newCount;
 
             const blockedBadge = document.getElementById('blocked-paywall-badge');
             if (blockedBadge) {
@@ -2017,6 +2093,7 @@
             const counter = document.getElementById('results-counter');
 
             const articles = getFilteredAndSortedArticles();
+            updateInfoRow();
             counter.textContent = state.showBookmarksOnly
                 ? `${articles.length} gemerkt`
                 : `${articles.length} ${articles.length === 1 ? 'Meldung' : 'Meldungen'}`;
@@ -2051,6 +2128,7 @@
             }
 
             lucide.createIcons();
+            ttsUpdateButtons();
         }
 
         function catAccent(article) {
@@ -2090,6 +2168,9 @@
                                 ${paywallBadge}
                             </div>
                             <div class="flex items-center shrink-0">
+                            <button data-tts-id="${article.id}" onclick="speakArticle(event, '${article.id}')" class="tts-btn p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-brand-dark transition cursor-pointer" title="Vorlesen">
+                                <i data-lucide="volume-2" class="tts-on w-4 h-4"></i><i data-lucide="square" class="tts-off w-4 h-4"></i>
+                            </button>
                             <button onclick="openShareMenu(event, '${article.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-brand-dark transition cursor-pointer" title="Teilen">
                                 <i data-lucide="share-2" class="w-4 h-4"></i>
                             </button>
@@ -2104,6 +2185,7 @@
                             <span class="font-bold" style="color:var(--acc)">${article.category}</span>
                             <span>•</span>
                             <span>${timeAgo}</span>
+                            ${isNewArticle(article) ? '<span class="new-pill">Neu</span>' : ''}
                             ${isRead ? '<span class="ml-auto text-[11px] text-slate-400 flex items-center gap-1"><i data-lucide="check" class="w-3 h-3"></i> Gelesen</span>' : ''}
                         </div>
 
@@ -2152,12 +2234,15 @@
                         </div>
 
                         <h3 onclick="openArticleModal('${article.id}')" class="font-serif text-sm sm:text-base font-bold text-slate-900 dark:text-white hover:text-brand-dark dark:hover:text-brand truncate cursor-pointer">
-                            ${article.isBreaking ? '<span class="text-brand-dark font-sans font-black uppercase text-xs mr-1.5">[EIL]</span>' : ''}${article.title}
+                            ${isNewArticle(article) ? '<span class="new-pill mr-1.5">Neu</span>' : ''}${article.isBreaking ? '<span class="text-brand-dark font-sans font-black uppercase text-xs mr-1.5">[EIL]</span>' : ''}${article.title}
                         </h3>
                     </div>
 
                     <div class="flex items-center justify-end gap-2 shrink-0">
                         <span class="text-xs text-slate-400 hidden md:inline">${article.category}</span>
+                        <button data-tts-id="${article.id}" onclick="speakArticle(event, '${article.id}')" class="tts-btn p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-brand-dark cursor-pointer" title="Vorlesen">
+                            <i data-lucide="volume-2" class="tts-on w-4 h-4"></i><i data-lucide="square" class="tts-off w-4 h-4"></i>
+                        </button>
                         <button onclick="openShareMenu(event, '${article.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-brand-dark cursor-pointer" title="Teilen">
                             <i data-lucide="share-2" class="w-4 h-4"></i>
                         </button>
@@ -2258,6 +2343,7 @@
             state.selectedSource = 'ALL';
             state.selectedPlace = 'ALL';
             state.searchQuery = '';
+            state.onlyNew = false;
             state.showBookmarksOnly = false;
             document.getElementById('search-input').value = '';
             document.getElementById('clear-search-btn').classList.add('hidden');
@@ -2384,7 +2470,10 @@
             const article = state.articles.find(a => a.id === articleId) || state.bookmarks.find(b => b.id === articleId);
             if (!article) return;
 
+            ttsStop();
             state.activeModalArticleId = article.id;
+            const ttsBtn = document.getElementById('modal-tts-btn');
+            if (ttsBtn) ttsBtn.dataset.ttsId = 'm:' + article.id;
             markAsRead(article.id);
 
             const badgesContainer = document.getElementById('modal-badges');
@@ -2430,6 +2519,7 @@
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             state.activeModalArticleId = null;
+            ttsStop();
         }
 
         function openBreakingArticle() {
@@ -2496,6 +2586,254 @@
             if (tage === 1) return 'morgen';
             return 'in ' + tage + ' Tagen';
         }
+
+        // ---------------------------------------------------------------------
+        // NEU SEIT DEM LETZTEN BESUCH
+        // ---------------------------------------------------------------------
+        state.prevVisit = 0;
+        state.onlyNew = false;
+        state.newCount = 0;
+        state.mutedCount = 0;
+        state.muted = [];
+
+        function isNewArticle(article) {
+            return state.prevVisit > 0 && article.timestamp > state.prevVisit && !state.readIds.includes(article.id);
+        }
+
+        function initVisitTracking() {
+            let gespeichert = 0;
+            try { gespeichert = parseInt(localStorage.getItem('un_last_visit'), 10) || 0; } catch (e) {}
+            state.prevVisit = gespeichert;
+            const merken = () => { try { localStorage.setItem('un_last_visit', String(Date.now())); } catch (e) {} };
+            merken();
+            let ausgeblendetAb = 0;
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    ausgeblendetAb = Date.now();
+                    merken();
+                } else if (ausgeblendetAb && Date.now() - ausgeblendetAb > 30 * 60 * 1000) {
+                    state.prevVisit = ausgeblendetAb;
+                    merken();
+                    ausgeblendetAb = 0;
+                    try { renderNews(); } catch (e) {}
+                }
+            });
+        }
+
+        function toggleOnlyNew() {
+            state.onlyNew = !state.onlyNew;
+            renderNews();
+        }
+
+        function updateInfoRow() {
+            const row = document.getElementById('info-row');
+            if (!row) return;
+            const chipNew = document.getElementById('chip-new');
+            const chipMuted = document.getElementById('chip-muted');
+            const zeigeNeu = state.newCount > 0 || state.onlyNew;
+            const zeigeStumm = state.mutedCount > 0;
+            chipNew.textContent = state.onlyNew ? `Nur neue (${state.newCount}) ✕` : `🆕 ${state.newCount} neu`;
+            chipNew.classList.toggle('on', state.onlyNew);
+            chipNew.classList.toggle('hidden', !zeigeNeu);
+            chipMuted.textContent = `🔇 ${state.mutedCount} ausgeblendet`;
+            chipMuted.classList.toggle('hidden', !zeigeStumm);
+            row.classList.toggle('hidden', !(zeigeNeu || zeigeStumm));
+        }
+
+        // ---------------------------------------------------------------------
+        // THEMEN STUMMSCHALTEN
+        // ---------------------------------------------------------------------
+        function loadMuted() {
+            try {
+                const v = JSON.parse(localStorage.getItem('un_muted'));
+                state.muted = Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.length > 1) : [];
+            } catch (e) { state.muted = []; }
+        }
+
+        function saveMuted() {
+            try { localStorage.setItem('un_muted', JSON.stringify(state.muted)); } catch (e) {}
+        }
+
+        function isMuted(article) {
+            if (!state.muted.length) return false;
+            const text = ((article.title || '') + ' ' + (article.summary || '')).toLowerCase();
+            return state.muted.some(w => text.includes(w));
+        }
+
+        function escapeHtmlText(t) {
+            return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function renderMuteModal() {
+            const liste = document.getElementById('mute-list');
+            liste.innerHTML = state.muted.length
+                ? state.muted.map((w, i) => `<span class="mute-chip text-slate-800 dark:text-slate-100">${escapeHtmlText(w)}<button type="button" onclick="removeMutedWord(${i})" title="Entfernen" aria-label="Entfernen">✕</button></span>`).join('')
+                : '<p class="text-sm text-slate-500 dark:text-slate-400">Noch nichts stummgeschaltet.</p>';
+            const vorschlaege = ['Horoskop', 'Gewinnspiel', 'Promi', 'Rezept'].filter(w => !state.muted.includes(w.toLowerCase()));
+            document.getElementById('mute-suggest').innerHTML = vorschlaege.length
+                ? '<span class="text-xs text-slate-500 dark:text-slate-400 w-full">Vorschläge zum Antippen:</span>' + vorschlaege.map(w => `<button type="button" class="mute-sugg text-slate-700 dark:text-slate-200" onclick="addMutedWords('${w}')">+ ${w}</button>`).join('')
+                : '';
+        }
+
+        function addMutedWords(text) {
+            let neu = 0;
+            String(text).split(/[,;\n]/).forEach(raw => {
+                const w = raw.trim().toLowerCase();
+                if (w.length >= 2 && !state.muted.includes(w)) { state.muted.push(w); neu++; }
+            });
+            if (neu) { saveMuted(); renderMuteModal(); renderNews(); }
+            return neu;
+        }
+
+        function addMutedWord(event) {
+            event.preventDefault();
+            const input = document.getElementById('mute-input');
+            addMutedWords(input.value);
+            input.value = '';
+        }
+
+        function removeMutedWord(index) {
+            state.muted.splice(index, 1);
+            saveMuted();
+            renderMuteModal();
+            renderNews();
+        }
+
+        function openMuteModal() {
+            renderMuteModal();
+            const modal = document.getElementById('mute-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeMuteModal() {
+            const modal = document.getElementById('mute-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ---------------------------------------------------------------------
+        // VORLESEN
+        // ---------------------------------------------------------------------
+        const tts = { id: null, token: 0 };
+
+        function ttsSupported() {
+            return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+        }
+
+        function ttsUpdateButtons() {
+            document.querySelectorAll('[data-tts-id]').forEach(b => b.classList.toggle('speaking', !!tts.id && b.dataset.ttsId === tts.id));
+        }
+
+        function ttsStop() {
+            tts.token++;
+            tts.id = null;
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+            ttsUpdateButtons();
+        }
+
+        function ttsClean(html) {
+            const d = document.createElement('div');
+            d.innerHTML = String(html || '');
+            return (d.textContent || '').replace(/\s+/g, ' ').trim();
+        }
+
+        function ttsChunks(text) {
+            const saetze = text.match(/[^.!?…]+[.!?…]*\s*/g) || [text];
+            const out = [];
+            let akt = '';
+            saetze.forEach(sz => {
+                if ((akt + sz).length > 220 && akt) { out.push(akt.trim()); akt = ''; }
+                akt += sz;
+                while (akt.length > 300) {
+                    let cut = akt.lastIndexOf(' ', 280);
+                    if (cut < 50) cut = 280;
+                    out.push(akt.slice(0, cut).trim());
+                    akt = akt.slice(cut);
+                }
+            });
+            if (akt.trim()) out.push(akt.trim());
+            return out.filter(Boolean);
+        }
+
+        function ttsVoice() {
+            let stimmen = [];
+            try { stimmen = window.speechSynthesis.getVoices() || []; } catch (e) {}
+            const de = stimmen.filter(v => /^de([-_]|$)/i.test(v.lang));
+            return de.find(v => /^de[-_]DE$/i.test(v.lang)) || de[0] || null;
+        }
+
+        function ttsSpeak(id, text) {
+            if (!ttsSupported()) { showToast('Vorlesen wird auf diesem Gerät nicht unterstützt.'); return; }
+            const war = tts.id === id;
+            ttsStop();
+            if (war) return;
+            const stuecke = ttsChunks(text);
+            if (!stuecke.length) return;
+            const token = ++tts.token;
+            tts.id = id;
+            ttsUpdateButtons();
+            let i = 0;
+            const weiter = () => {
+                if (token !== tts.token) return;
+                if (i >= stuecke.length) { tts.id = null; ttsUpdateButtons(); return; }
+                const u = new SpeechSynthesisUtterance(stuecke[i++]);
+                u.lang = 'de-DE';
+                const v = ttsVoice();
+                if (v) u.voice = v;
+                u.onend = weiter;
+                u.onerror = (e) => {
+                    if (token !== tts.token) return;
+                    tts.id = null;
+                    ttsUpdateButtons();
+                    if (e && e.error && e.error !== 'interrupted' && e.error !== 'canceled') showToast('Vorlesen nicht möglich (' + e.error + ').');
+                };
+                window.speechSynthesis.speak(u);
+            };
+            weiter();
+        }
+
+        function speakArticle(event, articleId) {
+            if (event) event.stopPropagation();
+            const a = state.articles.find(x => x.id === articleId) || state.bookmarks.find(x => x.id === articleId);
+            if (!a) return;
+            let titel = ttsClean(a.title);
+            if (!/[.!?…]$/.test(titel)) titel += '.';
+            ttsSpeak(articleId, titel + ' ' + ttsClean(a.summary));
+        }
+
+        function speakModal() {
+            const id = state.activeModalArticleId;
+            if (!id) return;
+            let titel = ttsClean(document.getElementById('modal-title').textContent);
+            if (!/[.!?…]$/.test(titel)) titel += '.';
+            const text = titel + ' ' + ttsClean(document.getElementById('modal-summary').textContent) + ' ' + ttsClean(document.getElementById('modal-fulltext').innerText);
+            ttsSpeak('m:' + id, text);
+        }
+
+        function scrollNachOben() {
+            try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
+            const b = document.getElementById('to-top-btn');
+            if (b) b.classList.remove('show');
+        }
+
+        (function initNachObenKnopf() {
+            const btn = document.getElementById('to-top-btn');
+            if (!btn) return;
+            let timer = null, halten = false;
+            const verstecken = () => { if (!halten) btn.classList.remove('show'); };
+            window.addEventListener('scroll', () => {
+                if (window.scrollY < 300) { btn.classList.remove('show'); clearTimeout(timer); return; }
+                const radioBar = document.getElementById('radio-bar');
+                btn.classList.toggle('radio-up', !!radioBar && !radioBar.classList.contains('hidden'));
+                btn.classList.add('show');
+                clearTimeout(timer);
+                timer = setTimeout(verstecken, 1000);
+            }, { passive: true });
+            btn.addEventListener('pointerdown', () => { halten = true; clearTimeout(timer); });
+            btn.addEventListener('pointerleave', () => { halten = false; timer = setTimeout(verstecken, 1000); });
+        })();
 
         function silvesterInfo(jetzt) {
             const j = jetzt.getFullYear(), m = jetzt.getMonth(), t = jetzt.getDate();
@@ -3226,7 +3564,7 @@
             if (event.target.id === modalId) {
                 document.getElementById(modalId).classList.add('hidden');
                 document.getElementById(modalId).classList.remove('flex');
-                if (modalId === 'article-modal') state.activeModalArticleId = null;
+                if (modalId === 'article-modal') { state.activeModalArticleId = null; ttsStop(); }
             }
         }
 
