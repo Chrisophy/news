@@ -135,6 +135,13 @@
 
                     <!-- Mobile Action Buttons -->
                     <div class="flex md:hidden items-center gap-2">
+                        <button data-bookmarks-btn onclick="toggleBookmarksView()" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer " title="Merkliste">
+                            <i data-lucide="bookmark" class="w-5 h-5 text-amber-600 dark:text-amber-400"></i>
+                            <span class="bookmark-count hidden absolute -top-1 -right-1 min-w-[1.1rem] h-[1.1rem] px-1 text-[10px] leading-[1.1rem] text-center rounded-full bg-amber-500 text-black font-bold">0</span>
+                        </button>
+                        <button onclick="openRadioModal()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer" title="Radio">
+                            <i data-lucide="radio" class="w-5 h-5"></i>
+                        </button>
                         <button onclick="openSourcesModal()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer" title="Quellen verwalten">
                             <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
                         </button>
@@ -161,6 +168,15 @@
                         </button>
                     </div>
 
+                    <button data-bookmarks-btn onclick="toggleBookmarksView()" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer hidden md:flex shrink-0" title="Merkliste">
+                            <i data-lucide="bookmark" class="w-5 h-5 text-amber-600 dark:text-amber-400"></i>
+                            <span class="bookmark-count hidden absolute -top-1 -right-1 min-w-[1.1rem] h-[1.1rem] px-1 text-[10px] leading-[1.1rem] text-center rounded-full bg-amber-500 text-black font-bold">0</span>
+                        </button>
+                        <button onclick="openRadioModal()" class="hidden md:flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium transition cursor-pointer shrink-0" title="Radio">
+                        <i data-lucide="radio" class="w-4 h-4 text-brand-dark dark:text-brand"></i>
+                        <span>Radio</span>
+                    </button>
+
                     <button onclick="openSourcesModal()" class="hidden md:flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium transition cursor-pointer shrink-0">
                         <i data-lucide="rss" class="w-4 h-4 text-brand-dark dark:text-brand"></i>
                         <span>Quellen</span>
@@ -179,13 +195,6 @@
                 <div class="flex items-center gap-1.5 flex-1 min-w-0 overflow-x-auto no-scrollbar" id="category-tabs">
                     <!-- Wird per JS befüllt -->
                 </div>
-
-                <!-- Merkliste Tab Button -->
-                <button onclick="toggleBookmarksView()" id="btn-bookmarks-tab" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition shrink-0 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                    <i data-lucide="bookmark" class="w-4 h-4 text-amber-600 dark:text-amber-400"></i>
-                    <span>Merkliste</span>
-                    <span id="bookmark-count" class="ml-0.5 px-1.5 py-0.2 text-xs rounded-full bg-slate-200 dark:bg-slate-700 font-semibold">0</span>
-                </button>
             </nav>
         </div>
     </header>
@@ -367,7 +376,7 @@
                     <button id="modal-bookmark-btn" onclick="toggleModalBookmark()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition cursor-pointer" title="Auf Merkliste speichern">
                         <i data-lucide="bookmark" class="w-5 h-5"></i>
                     </button>
-                    <button onclick="copyArticleLink()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition cursor-pointer" title="Link kopieren">
+                    <button onclick="openShareMenu(event, state.activeModalArticleId)" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition cursor-pointer" title="Teilen">
                         <i data-lucide="share-2" class="w-5 h-5"></i>
                     </button>
                     <button onclick="closeArticleModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition cursor-pointer" title="Schließen">
@@ -422,6 +431,76 @@
     <!-- ===================================================================== -->
     <!-- MODAL 2: QUELLEN & RSS-FEEDS VERWALTEN                                -->
     <!-- ===================================================================== -->
+    <div id="share-modal" class="fixed inset-0 z-[60] hidden items-end sm:items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs" onclick="closeModalOnBackdrop(event, 'share-modal')">
+        <div class="bg-white dark:bg-editorial-darkCard border border-slate-200 dark:border-editorial-darkBorder rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Nachricht teilen</h3>
+                <button onclick="closeShareMenu()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-4 space-y-2">
+                <p id="share-title" class="text-sm font-semibold text-slate-800 dark:text-slate-100 line-clamp-3"></p>
+                <button onclick="shareVia('whatsapp')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-emerald-600 text-white font-semibold hover:opacity-90 cursor-pointer">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i> WhatsApp
+                </button>
+                <button onclick="shareVia('telegram')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-sky-600 text-white font-semibold hover:opacity-90 cursor-pointer">
+                    <i data-lucide="send" class="w-5 h-5"></i> Telegram
+                </button>
+                <button id="share-native-btn" onclick="shareVia('native')" class="hidden w-full items-center gap-3 px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold hover:opacity-90 cursor-pointer">
+                    <i data-lucide="share-2" class="w-5 h-5"></i> Weitere Apps …
+                </button>
+                <button onclick="shareVia('copy')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold hover:opacity-90 cursor-pointer">
+                    <i data-lucide="copy" class="w-5 h-5"></i> Link kopieren
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="radio-audio" preload="none"></audio>
+
+    <div id="radio-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md items-center gap-3 px-4 py-2.5 rounded-2xl bg-slate-900 text-white shadow-2xl border border-slate-700">
+        <i data-lucide="radio" class="w-5 h-5 text-brand shrink-0"></i>
+        <div class="min-w-0 flex-1 cursor-pointer" onclick="openRadioModal()">
+            <div id="radio-bar-name" class="text-sm font-bold truncate"></div>
+            <div id="radio-bar-status" class="text-xs text-slate-300 truncate"></div>
+        </div>
+        <button id="radio-bar-btn" onclick="radioToggleCurrent()" class="p-2 rounded-xl bg-slate-700 hover:bg-slate-600 cursor-pointer" title="Wiedergabe / Pause"></button>
+        <button onclick="radioStop()" class="p-2 rounded-xl hover:bg-slate-700 cursor-pointer" title="Radio ausschalten">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+    </div>
+
+    <div id="radio-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs" onclick="closeModalOnBackdrop(event, 'radio-modal')">
+        <div class="bg-white dark:bg-editorial-darkCard border border-slate-200 dark:border-editorial-darkBorder rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i data-lucide="radio" class="w-5 h-5 text-brand-dark"></i>
+                        Radio
+                    </h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Kostenlos, ohne Anmeldung und ohne Abo. Die Musik läuft weiter, während du Nachrichten liest.</p>
+                </div>
+                <button onclick="closeRadioModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-4 overflow-y-auto space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <label class="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer">
+                        <input id="radio-adfree-only" type="checkbox" onchange="renderRadioList()" class="w-4 h-4 accent-slate-800">
+                        Nur werbefreie Sender
+                    </label>
+                    <span id="radio-status" class="text-xs text-slate-500 dark:text-slate-400"></span>
+                </div>
+                <div id="radio-list" class="space-y-2"></div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Werbefrei sind die öffentlich-rechtlichen Sender mit dem Siegel. Lokale Privatsender senden ihre Werbung im Programm selbst, das lässt sich hier nicht herausfiltern. Die Seite selbst zeigt keine Werbung.
+                </p>
+            </div>
+        </div>
+    </div>
+
     <div id="sources-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs" onclick="closeModalOnBackdrop(event, 'sources-modal')">
         <div class="bg-white dark:bg-editorial-darkCard border border-slate-200 dark:border-editorial-darkBorder rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             
@@ -754,7 +833,7 @@
                 isCompletelyFree: true,
                 defaultCategory: 'Politik',
                 color: 'bg-black text-white dark:bg-slate-700',
-                enabled: false,
+                enabled: true,
                 custom: false
             },
             {
@@ -966,6 +1045,31 @@
                     color: 'bg-cyan-800 text-white',
                     enabled: true,
                     custom: false
+                },
+                {
+                    id: 'bild_news',
+                    name: 'BILD.de News (Frei)',
+                    url: 'https://www.bild.de/rss-feeds/rss-16725492,feed=news.bild.html',
+                    scope: 'Überregional',
+                    group: 'national_filtered',
+                    isCompletelyFree: false,
+                    defaultCategory: 'Politik',
+                    color: 'bg-cyan-800 text-white',
+                    enabled: true,
+                    custom: false
+                },
+                {
+                    id: 'bild_duesseldorf',
+                    name: 'BILD.de Düsseldorf (Frei)',
+                    url: 'https://www.bild.de/rss-feeds/rss-16725492,feed=duesseldorf.bild.html',
+                    scope: 'Lokal',
+                    group: 'local',
+                    places: ['duesseldorf'],
+                    isCompletelyFree: false,
+                    defaultCategory: 'Lokal',
+                    color: 'bg-cyan-800 text-white',
+                    enabled: true,
+                    custom: false
                 }
             );
         })();
@@ -1128,13 +1232,20 @@
                 // Version v5 stellt sicher, dass BILD sofort aktiviert sind
                 const savedVersion = localStorage.getItem('un_sources_version');
                 const savedSources = JSON.parse(localStorage.getItem('un_sources'));
-                if (savedVersion === 'v8' && Array.isArray(savedSources) && savedSources.length > 0) {
+                if ((savedVersion === 'v8' || savedVersion === 'v9') && Array.isArray(savedSources) && savedSources.length > 0) {
                     state.sources = savedSources;
                     DEFAULT_SOURCES.forEach(d => {
                         if (!state.sources.some(s => s.id === d.id)) {
                             state.sources.push({ ...d, enabled: d.enabled !== false });
                         }
                     });
+                    if (savedVersion === 'v8') {
+                        const rtlSrc = state.sources.find(s => s.id === 'rtl');
+                        if (rtlSrc) rtlSrc.enabled = true;
+                        localStorage.setItem('un_sort', 'newest');
+                        localStorage.setItem('un_sources_version', 'v9');
+                        localStorage.setItem('un_sources', JSON.stringify(state.sources));
+                    }
                 } else {
                     const customOnes = Array.isArray(savedSources)
                         ? savedSources.filter(s => s.custom).map(s => ({ ...s, enabled: true }))
@@ -1143,7 +1254,7 @@
                         ...DEFAULT_SOURCES.map(s => ({ ...s, enabled: s.enabled !== false })),
                         ...customOnes
                     ];
-                    localStorage.setItem('un_sources_version', 'v8');
+                    localStorage.setItem('un_sources_version', 'v9');
                     localStorage.setItem('un_sources', JSON.stringify(state.sources));
                 }
 
@@ -1221,7 +1332,7 @@
         function saveState() {
             try {
                 localStorage.setItem('un_sources', JSON.stringify(state.sources));
-                localStorage.setItem('un_sources_version', 'v8');
+                localStorage.setItem('un_sources_version', 'v9');
                 localStorage.setItem('un_bookmarks', JSON.stringify(state.bookmarks));
                 localStorage.setItem('un_read', JSON.stringify(state.readIds));
                 localStorage.setItem('un_sort', state.sortBy);
@@ -1349,6 +1460,9 @@
             }
             if (isNaN(pubTime)) {
                 pubTime = Date.now() - idx * 600000;
+            }
+            if (pubTime > Date.now()) {
+                pubTime = Date.now();
             }
 
             return {
@@ -1715,9 +1829,14 @@
                                 ${scopeBadge}
                                 ${paywallBadge}
                             </div>
+                            <div class="flex items-center shrink-0">
+                            <button onclick="openShareMenu(event, '${article.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-brand-dark transition cursor-pointer" title="Teilen">
+                                <i data-lucide="share-2" class="w-4 h-4"></i>
+                            </button>
                             <button onclick="toggleBookmark(event, '${article.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-amber-500 transition cursor-pointer shrink-0" title="${isBookmarked ? 'Von Merkliste entfernen' : 'Merken'}">
                                 <i data-lucide="bookmark" class="w-4 h-4 ${isBookmarked ? 'fill-amber-500 text-amber-500' : ''}"></i>
                             </button>
+                            </div>
                         </div>
 
                         <!-- Kategorie & Zeit -->
@@ -1779,6 +1898,9 @@
 
                     <div class="flex items-center justify-end gap-2 shrink-0">
                         <span class="text-xs text-slate-400 hidden md:inline">${article.category}</span>
+                        <button onclick="openShareMenu(event, '${article.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-brand-dark cursor-pointer" title="Teilen">
+                            <i data-lucide="share-2" class="w-4 h-4"></i>
+                        </button>
                         <button onclick="toggleBookmark(event, '${article.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-amber-500 cursor-pointer" title="Merken">
                             <i data-lucide="bookmark" class="w-4 h-4 ${isBookmarked ? 'fill-amber-500 text-amber-500' : ''}"></i>
                         </button>
@@ -1897,12 +2019,11 @@
         }
 
         function updateBookmarksTabUI() {
-            const btn = document.getElementById('btn-bookmarks-tab');
-            if (state.showBookmarksOnly) {
-                btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition shrink-0 border border-amber-500 bg-amber-50 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200 cursor-pointer';
-            } else {
-                btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition shrink-0 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer';
-            }
+            document.querySelectorAll('[data-bookmarks-btn]').forEach(btn => {
+                btn.classList.toggle('ring-2', state.showBookmarksOnly);
+                btn.classList.toggle('ring-amber-500', state.showBookmarksOnly);
+                btn.title = state.showBookmarksOnly ? 'Merkliste schließen' : 'Merkliste';
+            });
         }
 
         function toggleBookmark(event, articleId) {
@@ -1932,7 +2053,10 @@
         }
 
         function updateBookmarkBadge() {
-            document.getElementById('bookmark-count').textContent = state.bookmarks.length;
+            document.querySelectorAll('.bookmark-count').forEach(el => {
+                el.textContent = state.bookmarks.length;
+                el.classList.toggle('hidden', state.bookmarks.length === 0);
+            });
         }
 
         function updateModalBookmarkButton() {
@@ -2054,6 +2178,66 @@
             }
         }
 
+        let shareArticleId = null;
+
+        function shareData() {
+            const article = state.articles.find(a => a.id === shareArticleId) || state.bookmarks.find(b => b.id === shareArticleId);
+            if (!article) return null;
+            let link = article.link;
+            const gid = googleNewsId(link);
+            if (gid && resolvedLinks[gid]) link = resolvedLinks[gid];
+            if (state.activeModalArticleId === article.id) {
+                const shown = document.getElementById('modal-external-link').href;
+                if (shown && !googleNewsId(shown)) link = shown;
+            }
+            return { title: article.title, link, text: article.title + '\n' + link };
+        }
+
+        function openShareMenu(event, articleId) {
+            if (event) event.stopPropagation();
+            shareArticleId = articleId;
+            const d = shareData();
+            if (!d) return;
+            document.getElementById('share-title').textContent = d.title;
+            document.getElementById('share-native-btn').classList.toggle('hidden', !navigator.share);
+            document.getElementById('share-native-btn').classList.toggle('flex', !!navigator.share);
+            const modal = document.getElementById('share-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeShareMenu() {
+            const modal = document.getElementById('share-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function shareVia(kind) {
+            const d = shareData();
+            if (!d) return;
+            if (kind === 'whatsapp') {
+                window.open('https://wa.me/?text=' + encodeURIComponent(d.text), '_blank', 'noopener');
+            } else if (kind === 'telegram') {
+                window.open('https://t.me/share/url?url=' + encodeURIComponent(d.link) + '&text=' + encodeURIComponent(d.title), '_blank', 'noopener');
+            } else if (kind === 'native') {
+                try { await navigator.share({ title: d.title, text: d.title, url: d.link }); } catch (e) {}
+            } else if (kind === 'copy') {
+                try {
+                    await navigator.clipboard.writeText(d.link);
+                    showToast('Artikellink in die Zwischenablage kopiert.');
+                } catch (e) {
+                    const tmp = document.createElement('input');
+                    tmp.value = d.link;
+                    document.body.appendChild(tmp);
+                    tmp.select();
+                    try { document.execCommand('copy'); showToast('Artikellink in die Zwischenablage kopiert.'); } catch (err) { showToast('Link konnte nicht kopiert werden.'); }
+                    document.body.removeChild(tmp);
+                }
+            }
+            closeShareMenu();
+        }
+
         function copyArticleLink() {
             const link = document.getElementById('modal-external-link').href;
             const tempInput = document.createElement('input');
@@ -2108,6 +2292,167 @@
         // ---------------------------------------------------------------------
         // 11. QUELLENVERWALTUNG (MODAL MIT GRUPPIERUNG & PRESETS)
         // ---------------------------------------------------------------------
+        const RADIO_STATIONS = [
+            { id: 'wdr5', name: 'WDR 5', info: 'Nachrichten, Politik und Hintergrund', adfree: true, url: 'https://wdr-wdr5-live.icecastssl.wdr.de/wdr/wdr5/live/mp3/128/stream.mp3' },
+            { id: 'dlf', name: 'Deutschlandfunk', info: 'Nachrichten, Hintergrund, Kultur', adfree: true, url: 'https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3' },
+            { id: 'dlf_kultur', name: 'Deutschlandfunk Kultur', info: 'Kultur, Musik, Gespräche', adfree: true, url: 'https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3' },
+            { id: 'dlf_nova', name: 'Deutschlandfunk Nova', info: 'Wissen, Musik, Gesellschaft', adfree: true, url: 'https://st03.sslstream.dlf.de/dlf/03/128/mp3/stream.mp3' },
+            { id: 'wdr3', name: 'WDR 3', info: 'Klassik und Kultur', adfree: true, url: 'https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/128/stream.mp3' },
+            { id: 'wdr2_rheinland', name: 'WDR 2 Rheinland', info: 'Regionalprogramm für das Rheinland', adfree: false, url: 'https://wdr-wdr2-rheinland.icecastssl.wdr.de/wdr/wdr2/rheinland/mp3/128/stream.mp3' },
+            { id: 'antenne_duesseldorf', name: 'Antenne Düsseldorf', info: 'Lokalradio Düsseldorf', adfree: false, search: 'Antenne Düsseldorf' },
+            { id: 'radio_ne_ws', name: 'Radio NE-WS 89.4', info: 'Lokalradio Rhein-Kreis Neuss', adfree: false, search: 'NE-WS 89.4' },
+            { id: 'radio_901', name: 'Radio 90,1', info: 'Lokalradio Mönchengladbach', adfree: false, search: 'Radio 90,1' },
+            { id: 'radio_neandertal', name: 'Radio Neandertal', info: 'Lokalradio Kreis Mettmann', adfree: false, search: 'Radio Neandertal' }
+        ];
+        const radio = { current: null, state: 'stop' };
+
+        function radioCache() {
+            try { return JSON.parse(localStorage.getItem('un_radio_urls')) || {}; } catch (e) { return {}; }
+        }
+
+        async function radioResolve(st) {
+            if (st.url) return st.url;
+            const cache = radioCache();
+            if (cache[st.id]) return cache[st.id];
+            const wanted = st.search.toLowerCase().replace(/[^a-z0-9äöüß]+/g, '');
+            for (const host of ['de1', 'de2', 'nl1', 'at1']) {
+                try {
+                    const txt = await requestTextWithTimeout('https://' + host + '.api.radio-browser.info/json/stations/search?name=' + encodeURIComponent(st.search) + '&countrycode=DE&hidebroken=true&order=clickcount&reverse=true&limit=10', {}, 8000);
+                    const list = JSON.parse(txt);
+                    const hit = list.find(x => {
+                        const u = x.url_resolved || '';
+                        const nm = (x.name || '').toLowerCase().replace(/[^a-z0-9äöüß]+/g, '');
+                        return /^https:\/\//.test(u) && !/\.m3u8?(\?|$)/i.test(u) && nm.includes(wanted);
+                    });
+                    if (hit) {
+                        cache[st.id] = hit.url_resolved;
+                        try { localStorage.setItem('un_radio_urls', JSON.stringify(cache)); } catch (e) {}
+                        return hit.url_resolved;
+                    }
+                    if (Array.isArray(list)) break;
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        function radioUI(statusText) {
+            const st = radio.current;
+            const bar = document.getElementById('radio-bar');
+            if (!st || radio.state === 'stop') {
+                bar.classList.add('hidden');
+                bar.classList.remove('flex');
+            } else {
+                bar.classList.remove('hidden');
+                bar.classList.add('flex');
+                document.getElementById('radio-bar-name').textContent = st.name;
+                const label = statusText || ({ loading: 'Verbinde …', play: 'läuft', pause: 'pausiert', error: 'nicht erreichbar' }[radio.state] || '');
+                document.getElementById('radio-bar-status').textContent = label;
+                document.getElementById('radio-bar-btn').innerHTML = '<i data-lucide="' + (radio.state === 'play' || radio.state === 'loading' ? 'pause' : 'play') + '" class="w-4 h-4"></i>';
+            }
+            const status = document.getElementById('radio-status');
+            if (status) status.textContent = statusText || '';
+            renderRadioList();
+        }
+
+        function renderRadioList() {
+            const box = document.getElementById('radio-list');
+            if (!box) return;
+            const onlyFree = document.getElementById('radio-adfree-only') && document.getElementById('radio-adfree-only').checked;
+            box.innerHTML = RADIO_STATIONS.filter(s => !onlyFree || s.adfree).map(s => {
+                const active = radio.current && radio.current.id === s.id && radio.state !== 'stop';
+                const playing = active && (radio.state === 'play' || radio.state === 'loading');
+                const badge = s.adfree
+                    ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">werbefrei</span>'
+                    : '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">mit Werbung</span>';
+                return '<div class="flex items-center justify-between gap-3 p-3 rounded-xl border ' + (active ? 'border-brand-dark bg-brand/10' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/60') + '">' +
+                    '<div class="min-w-0"><div class="flex items-center gap-2"><span class="text-sm font-bold text-slate-900 dark:text-white truncate">' + s.name + '</span>' + badge + '</div>' +
+                    '<div class="text-xs text-slate-500 dark:text-slate-400 truncate">' + s.info + '</div></div>' +
+                    '<button onclick="radioToggle(\'' + s.id + '\')" class="shrink-0 p-2.5 rounded-xl bg-slate-900 text-white dark:bg-brand dark:text-black hover:opacity-90 cursor-pointer" title="' + (playing ? 'Pause' : 'Abspielen') + '">' +
+                    '<i data-lucide="' + (playing ? 'pause' : 'play') + '" class="w-4 h-4"></i></button></div>';
+            }).join('') || '<p class="text-sm text-slate-500">Keine Sender.</p>';
+            lucide.createIcons();
+        }
+
+        async function radioToggle(id) {
+            const st = RADIO_STATIONS.find(s => s.id === id);
+            const audio = document.getElementById('radio-audio');
+            if (!st) return;
+            if (radio.current && radio.current.id === id && (radio.state === 'play' || radio.state === 'loading')) {
+                audio.pause();
+                radio.state = 'pause';
+                radioUI();
+                return;
+            }
+            if (radio.current && radio.current.id === id && radio.state === 'pause' && audio.src) {
+                radio.state = 'loading';
+                radioUI();
+                try { await audio.play(); radio.state = 'play'; } catch (e) { radio.state = 'error'; }
+                radioUI();
+                return;
+            }
+            radio.current = st;
+            radio.state = 'loading';
+            audio.pause();
+            radioUI();
+            const url = await radioResolve(st);
+            if (radio.current !== st) return;
+            if (!url) {
+                radio.state = 'error';
+                radioUI('Kein Stream gefunden');
+                return;
+            }
+            audio.src = url;
+            try {
+                await audio.play();
+                radio.state = 'play';
+                radioUI();
+            } catch (e) {
+                if (radio.current === st) {
+                    radio.state = 'error';
+                    radioUI('Stream lässt sich nicht abspielen');
+                }
+            }
+        }
+
+        function radioToggleCurrent() {
+            if (radio.current) radioToggle(radio.current.id);
+        }
+
+        function radioStop() {
+            const audio = document.getElementById('radio-audio');
+            audio.pause();
+            audio.removeAttribute('src');
+            audio.load();
+            radio.state = 'stop';
+            radioUI();
+        }
+
+        function openRadioModal() {
+            renderRadioList();
+            const modal = document.getElementById('radio-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeRadioModal() {
+            const modal = document.getElementById('radio-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        (function () {
+            const audio = document.getElementById('radio-audio');
+            audio.addEventListener('error', () => {
+                if (radio.current && radio.state !== 'stop' && audio.getAttribute('src')) {
+                    radio.state = 'error';
+                    radioUI('Stream nicht erreichbar');
+                }
+            });
+            audio.addEventListener('stalled', () => { if (radio.state === 'play') radioUI('Verbindung wackelt …'); });
+            audio.addEventListener('playing', () => { if (radio.current && radio.state !== 'stop') { radio.state = 'play'; radioUI(); } });
+        })();
+
         function openSourcesModal() {
             renderSourcesList();
             updatePaywallButtonUI();
