@@ -143,6 +143,7 @@
         .news-row:hover { box-shadow: 0 8px 20px -12px rgba(5,96,122,.35); }
 
         /* Line Clamp Fallbacks */
+        .bm-mode .bm-hide { display: none !important; }
         .line-clamp-2 {
             display: -webkit-box;
             -webkit-line-clamp: 2;
@@ -309,7 +310,7 @@
         </div>
 
         <!-- Wetter & Unwetter -->
-        <section id="weather-panel" class="mb-6 bg-white dark:bg-editorial-darkCard rounded-2xl border border-slate-200 dark:border-editorial-darkBorder shadow-2xs overflow-hidden">
+        <section id="weather-panel" class="bm-hide mb-6 bg-white dark:bg-editorial-darkCard rounded-2xl border border-slate-200 dark:border-editorial-darkBorder shadow-2xs overflow-hidden">
             <div class="flex items-center justify-between gap-3 px-4 py-3 cursor-pointer select-none" onclick="toggleWeatherPanel()">
                 <div class="flex items-center gap-2 min-w-0 flex-wrap">
                     <i data-lucide="cloud-sun" class="w-5 h-5 text-sky-600 dark:text-sky-400 shrink-0"></i>
@@ -337,6 +338,24 @@
             </div>
         </section>
 
+        <!-- Merkliste-Kopf (nur in der Merkliste sichtbar) -->
+        <div id="bookmarks-header" class="hidden mb-5 rounded-2xl border-2 border-amber-400 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-600/70 p-4 sm:px-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-xl bg-amber-400 text-black flex items-center justify-center shrink-0">
+                    <i data-lucide="bookmark" class="w-6 h-6"></i>
+                </div>
+                <div class="min-w-0">
+                    <h2 class="font-serif text-lg sm:text-xl font-black text-slate-900 dark:text-white leading-tight">Deine Merkliste</h2>
+                    <p id="bookmarks-header-sub" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300"></p>
+                </div>
+            </div>
+            <button onclick="toggleBookmarksView()" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-black text-sm font-semibold hover:opacity-90 cursor-pointer">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Alle Nachrichten</span>
+                <span class="sm:hidden">Zurück</span>
+            </button>
+        </div>
+
         <!-- Steuerungsleiste: Quellen-Pills, Anti-Paywall-Status, Sortierung & Ansicht -->
         <div class="bg-white dark:bg-editorial-darkCard rounded-2xl border border-slate-200 dark:border-editorial-darkBorder p-3.5 mb-6 shadow-2xs space-y-3">
             
@@ -344,7 +363,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
                 
                 <!-- Anti-Paywall Status & Toggle -->
-                <div class="flex items-center gap-2 flex-wrap">
+                <div class="bm-hide flex items-center gap-2 flex-wrap">
                     <button onclick="togglePaywallFilter()" id="btn-paywall-filter" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70" title="Filtert SPIEGEL+, RP+, SZ+, FAZ+, Z+, WELT+, BILDplus und Abo-Links automatisch aus">
                         <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 dark:text-emerald-400" id="paywall-shield-icon"></i>
                         <span id="paywall-filter-label">Nur freie Artikel (Ohne Plus/Abo)</span>
@@ -390,7 +409,7 @@
             </div>
 
             <!-- Orts-Auswahl (Umkreis & Kreise) -->
-            <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <div class="bm-hide pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 overflow-x-auto no-scrollbar">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 shrink-0 mr-1 flex items-center gap-1">
                     <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>Ort:
                 </span>
@@ -400,7 +419,7 @@
             </div>
 
             <!-- Untere Zeile: Horizontale Quellen-Pills -->
-            <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <div class="bm-hide pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 overflow-x-auto no-scrollbar">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 shrink-0 mr-1">Portal:</span>
                 <div id="source-filter-pills" class="flex items-center gap-1.5">
                     <!-- Dynamische Quellen-Buttons -->
@@ -427,11 +446,11 @@
             <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-4">
                 <i data-lucide="search-x" class="w-7 h-7"></i>
             </div>
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Keine passenden freien Nachrichten gefunden</h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-5">
+            <h3 id="empty-title" class="text-lg font-bold text-slate-900 dark:text-white mb-1">Keine passenden freien Nachrichten gefunden</h3>
+            <p id="empty-text" class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-5">
                 Für die aktuelle Auswahl aus Ort, Kategorie, Portal und Suche gibt es keine frei lesbaren Meldungen. Falls alles leer bleibt, sind die Feeds gerade nicht erreichbar: unter „Quellen“ siehst du, welche laden.
             </p>
-            <button onclick="resetAllFilters()" class="px-4 py-2 rounded-xl bg-brand-dark hover:bg-brand-darker text-white text-sm font-medium transition cursor-pointer">
+            <button id="empty-btn" onclick="resetAllFilters()" class="px-4 py-2 rounded-xl bg-brand-dark hover:bg-brand-darker text-white text-sm font-medium transition cursor-pointer">
                 Alle Filter zurücksetzen
             </button>
         </div>
@@ -1722,9 +1741,15 @@
             const enabledSourceIds = new Set(state.sources.filter(s => s.enabled).map(s => s.id));
             let blockedByPaywallCount = 0;
 
-            let list = state.articles.filter(article => {
+            const baseArticles = state.showBookmarksOnly
+                ? state.bookmarks.map(b => state.articles.find(a => a.id === b.id) || b)
+                : state.articles;
+
+            let list = baseArticles.filter(article => {
                 if (state.showBookmarksOnly) {
-                    return state.bookmarks.some(b => b.id === article.id);
+                    if (state.searchQuery.trim() === '') return true;
+                    const q = state.searchQuery.toLowerCase().trim();
+                    return ((article.title || '') + ' ' + (article.summary || '') + ' ' + (article.sourceName || '')).toLowerCase().includes(q);
                 }
 
                 if (!enabledSourceIds.has(article.sourceId)) return false;
@@ -1773,6 +1798,8 @@
                     ? `${blockedByPaywallCount} Plus-Inhalte ausgeblendet`
                     : `${blockedByPaywallCount} Plus-Inhalte sichtbar`;
             }
+
+            if (state.showBookmarksOnly) return list;
 
             list.sort((a, b) => {
                 switch (state.sortBy) {
@@ -1861,13 +1888,40 @@
             container.innerHTML = html;
         }
 
+        function applyBookmarksModeUI() {
+            const an = state.showBookmarksOnly;
+            document.body.classList.toggle('bm-mode', an);
+            const head = document.getElementById('bookmarks-header');
+            head.classList.toggle('hidden', !an);
+            const n = state.bookmarks.length;
+            document.getElementById('bookmarks-header-sub').textContent =
+                n === 0 ? 'Noch nichts gemerkt' : (n === 1 ? '1 gemerkte Nachricht' : n + ' gemerkte Nachrichten') + ' · bleiben auch nach dem Neuladen gespeichert';
+            const title = document.getElementById('empty-title');
+            const text = document.getElementById('empty-text');
+            const btn = document.getElementById('empty-btn');
+            if (an) {
+                title.textContent = 'Noch nichts auf der Merkliste';
+                text.textContent = 'Tippe bei einer Nachricht auf das Lesezeichen-Symbol, dann landet sie hier und bleibt gespeichert.';
+                btn.textContent = 'Zu allen Nachrichten';
+                btn.setAttribute('onclick', 'toggleBookmarksView()');
+            } else {
+                title.textContent = 'Keine passenden freien Nachrichten gefunden';
+                text.textContent = 'Für die aktuelle Auswahl aus Ort, Kategorie, Portal und Suche gibt es keine frei lesbaren Meldungen. Falls alles leer bleibt, sind die Feeds gerade nicht erreichbar: unter „Quellen“ siehst du, welche laden.';
+                btn.textContent = 'Alle Filter zurücksetzen';
+                btn.setAttribute('onclick', 'resetAllFilters()');
+            }
+        }
+
         function renderNews() {
+            applyBookmarksModeUI();
             const container = document.getElementById('news-container');
             const emptyState = document.getElementById('empty-state');
             const counter = document.getElementById('results-counter');
 
             const articles = getFilteredAndSortedArticles();
-            counter.textContent = `${articles.length} ${articles.length === 1 ? 'freie Meldung' : 'freie Meldungen'}`;
+            counter.textContent = state.showBookmarksOnly
+                ? `${articles.length} gemerkt`
+                : `${articles.length} ${articles.length === 1 ? 'freie Meldung' : 'freie Meldungen'}`;
 
             // Eilmeldung prüfen (niemals Plus-Artikel als Eilmeldung anzeigen)
             const breakingArticle = state.articles.find(a => a.isBreaking && (!state.hidePaywall || !a.isPaywall));
@@ -2124,6 +2178,7 @@
             updateBookmarksTabUI();
             renderCategoryTabs();
             renderNews();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function updateBookmarksTabUI() {
@@ -2145,7 +2200,7 @@
                 showToast('Von der Merkliste entfernt.');
             } else {
                 state.bookmarks.unshift({ ...article, fullText: null });
-                showToast('Artikel auf der Merkliste gespeichert.');
+                showToast('Gemerkt. Zu finden oben unter dem Lesezeichen-Symbol.');
             }
 
             saveState();
