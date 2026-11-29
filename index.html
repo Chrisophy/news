@@ -2830,7 +2830,7 @@
                     return await Promise.any(proxies.map(async ([name, make]) => {
                         try {
                             const r = make(target);
-                            const html = await requestTextWithTimeout(r.url, r.opts, 12000);
+                            const html = await requestTextWithTimeout(r.url, r.opts, 20000);
                             const sg = html.match(/data-n-a-sg="([^"]+)"/);
                             const ts = html.match(/data-n-a-ts="([^"]+)"/);
                             if (sg && ts) return { sg: sg[1], ts: ts[1] };
@@ -2872,28 +2872,27 @@
 
         async function decodeGoogleNewsId(id, params) {
             const payload = ['Fbv4je', '["garturlreq",[["X","X",["X","X"],null,null,1,1,"US:en",null,1,null,null,null,null,null,0,1],"X","X",1,[1,1,1],1,1,null,0,0,null,0],"' + id + '",' + params.ts + ',"' + params.sg + '"]'];
-            const body = 'f.req=' + encodeURIComponent(JSON.stringify([[payload]]));
-            const target = 'https://news.google.com/_/DotsSplashUi/data/batchexecute';
-            const proxies = [
-                (u) => 'https://corsproxy.io/?' + encodeURIComponent(u),
-                (u) => 'https://corsproxy.io/?url=' + encodeURIComponent(u),
-                (u) => 'https://thingproxy.freeboard.io/fetch/' + u,
-                (u) => 'https://cors-anywhere.herokuapp.com/' + u
+            const freq = JSON.stringify([[payload]]);
+            const base = 'https://news.google.com/_/DotsSplashUi/data/batchexecute';
+            const getTarget = base + '?rpcids=Fbv4je&source-path=' + encodeURIComponent('/articles/' + id) + '&hl=de&gl=DE&soc-app=140&soc-platform=1&soc-device=1&rt=c&f.req=' + encodeURIComponent(freq);
+            const postBody = 'f.req=' + encodeURIComponent(freq);
+
+            const attempts = [
+                ['GET allorigins', 'https://api.allorigins.win/raw?url=' + encodeURIComponent(getTarget), {}],
+                ['GET codetabs', 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(getTarget), {}],
+                ['GET corsproxy', 'https://corsproxy.io/?' + encodeURIComponent(getTarget), {}],
+                ['POST corsproxy', 'https://corsproxy.io/?' + encodeURIComponent(base), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: postBody }],
+                ['POST thingproxy', 'https://thingproxy.freeboard.io/fetch/' + base, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: postBody }]
             ];
             try {
-                return await Promise.any(proxies.map(async (makeUrl) => {
-                    const host = new URL(makeUrl(target)).hostname;
+                return await Promise.any(attempts.map(async ([name, url, opts]) => {
                     try {
-                        const text = await requestTextWithTimeout(makeUrl(target), {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-                            body
-                        }, 10000);
-                        const url = parseBatchExecute(text);
-                        if (!url) throw new Error('keine Adresse in Antwort (' + text.length + ' Zeichen)');
-                        return url;
+                        const text = await requestTextWithTimeout(url, opts, 18000);
+                        const found = parseBatchExecute(text);
+                        if (!found) throw new Error('keine Adresse in Antwort (' + text.length + ' Zeichen: ' + text.slice(0, 40).replace(/\s+/g, ' ') + ')');
+                        return found;
                     } catch (err) {
-                        googleDebug.push('POST ' + host + ': ' + (err && err.message ? err.message : err));
+                        googleDebug.push(name + ': ' + (err && err.message ? err.message : err));
                         throw err;
                     }
                 }));
@@ -3018,7 +3017,7 @@
                     directBlocks = googlePrefetched[gid];
                 }
                 if (googleNewsId(target)) {
-                    status.innerHTML = 'Google News gibt die Adresse des Verlags hier nicht frei' + (googleStage ? ' (hängt bei: ' + googleStage + ')' : '') + '. ' + (googleDebug.length ? '<br><span class="text-xs opacity-80">Technik: ' + googleDebug.slice(0, 8).join(' | ').replace(/</g, '&lt;') + '</span><br>' : '') + 'Den Text findest du über „Original beim Verlag“. <button onclick="retryFullText()" class="underline font-semibold cursor-pointer">Erneut versuchen</button>';
+                    status.innerHTML = 'Google News gibt die Adresse des Verlags hier nicht frei' + (googleStage ? ' (hängt bei: ' + googleStage + ')' : '') + '. ' + (googleDebug.length ? '<br><span class="text-xs opacity-80">Technik: ' + [...new Set(googleDebug)].slice(0, 14).join(' | ').replace(/</g, '&lt;') + '</span><br>' : '') + 'Den Text findest du über „Original beim Verlag“. <button onclick="retryFullText()" class="underline font-semibold cursor-pointer">Erneut versuchen</button>';
                     return;
                 }
                 document.getElementById('modal-external-link').href = target;
