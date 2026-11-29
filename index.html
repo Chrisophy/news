@@ -2,7 +2,7 @@
 <html lang="de" class="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Chrisophy News — Deutscher & Lokaler Nachrichten-Aggregator</title>
     <meta name="theme-color" content="#077C9C">
     <meta name="application-name" content="Chrisophy News">
@@ -181,7 +181,9 @@
 
         /* ===== Vollbild / Querformat ===== */
         body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
-        .topbar { padding-top: env(safe-area-inset-top, 0px); }
+        .topbar { padding-top: min(env(safe-area-inset-top, 0px), 1.9rem); }
+        .news-card { content-visibility: auto; contain-intrinsic-size: auto 300px; }
+        .news-row { content-visibility: auto; contain-intrinsic-size: auto 84px; }
         @media (orientation: landscape) and (max-height: 520px) {
             header.hdr { position: relative !important; }
             #to-top-btn { width: 2.7rem; height: 2.7rem; }
