@@ -1,0 +1,19 @@
+{
+  "name": "Chrisophy News",
+  "short_name": "Chrisophy",
+  "description": "Freie & gefilterte Nachrichten aus Düsseldorf, Kaarst, Kempen, Krefeld, Meerbusch, Mönchengladbach, Neuss, Viersen und Willich.",
+  "lang": "de",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05607A",
+  "theme_color": "#077C9C",
+  "categories": ["news"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

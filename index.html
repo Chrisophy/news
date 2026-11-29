@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chrisophy News — Deutscher & Lokaler Nachrichten-Aggregator</title>
+    <meta name="theme-color" content="#077C9C">
+    <meta name="application-name" content="Chrisophy News">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Chrisophy News">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     
     <!-- Google Fonts: Inter & Merriweather für editorialen Zeitungs-Charakter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,7 +56,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
-        html { font-size: 85%; }
+        html { font-size: 100%; }
 
         /* Custom Scrollbar für horizontale Filterleisten */
         .no-scrollbar::-webkit-scrollbar {
@@ -142,6 +151,47 @@
         .news-card:hover { transform: translateY(-3px); box-shadow: 0 16px 32px -14px rgba(5,96,122,.38); }
         .news-row:hover { box-shadow: 0 8px 20px -12px rgba(5,96,122,.35); }
 
+
+        /* ===== Größere Schrift & weichere Farben ===== */
+        .hdr, .topbar { zoom: .88; }
+        html .text-xs { font-size: .92rem; line-height: 1.35; }
+        html .text-sm { font-size: 1.05rem; line-height: 1.45; }
+        html .text-base { font-size: 1.15rem; }
+        html .text-lg { font-size: 1.3rem; }
+        html .text-\[11px\] { font-size: .82rem; }
+        html .text-\[10px\] { font-size: .74rem; }
+        article.news-card { padding: 1rem 1.1rem .9rem; }
+        article.news-card h2 { font-size: 1.5rem; line-height: 1.28; }
+        article.news-card p { font-size: 1.15rem; line-height: 1.55; }
+        article.news-card .text-xs { font-size: 1rem; }
+        article.news-card [class*="text-[11px]"] { font-size: .85rem; }
+        article.news-card [class*="text-[10px]"] { font-size: .78rem; }
+        article.news-row h2, article.news-row h3 { font-size: 1.2rem; }
+        .hdr > div, .topbar > div { max-width: calc(80rem / .88); }
+        @media (max-width: 640px) {
+            .hdr h1 { font-size: 1.3rem !important; white-space: nowrap; }
+            .hdr button.p-2\.5 { padding: .5rem !important; }
+        }
+
+        html:not(.dark) body { background-color: #D9E3E7 !important; }
+        html:not(.dark) body {
+            background-image:
+                radial-gradient(900px 420px at 12% -5%, rgba(9,170,206,.10), transparent 60%),
+                radial-gradient(700px 380px at 95% 8%, rgba(120,140,150,.12), transparent 60%);
+        }
+        html:not(.dark) .bg-white { background-color: #F4F7F8; }
+        html:not(.dark) .bg-slate-50 { background-color: #E9EFF1; }
+        html:not(.dark) .bg-slate-100 { background-color: #DEE6E9; }
+        html:not(.dark) .hover\:bg-slate-100:hover { background-color: #D3DDE1; }
+        html:not(.dark) .bg-brand-light { background-color: #CFE5EB; }
+        html:not(.dark) .border-slate-200 { border-color: #C3D0D5; }
+        html:not(.dark) .border-slate-100 { border-color: #D3DEE2; }
+        html:not(.dark) .news-card, html:not(.dark) .news-row { box-shadow: 0 2px 10px -4px rgba(30,60,75,.25); }
+        html:not(.dark) .hdr #search-input { background: #F4F7F8 !important; }
+        html:not(.dark) .text-slate-500 { color: #4B5D66; }
+        html:not(.dark) .text-slate-400 { color: #5F7380; }
+        html:not(.dark) .text-slate-600 { color: #34454E; }
+
         /* Line Clamp Fallbacks */
         .bm-mode .bm-hide { display: none !important; }
         .line-clamp-2 {
@@ -173,6 +223,10 @@
             </div>
             <div class="flex items-center gap-4">
                 <span id="last-updated" class="text-slate-400">Stand: Wird geladen...</span>
+                <button onclick="installApp()" id="btn-install" class="hidden flex items-center gap-1 text-brand-yellow hover:text-white transition-colors font-semibold cursor-pointer" title="Als App auf dem Startbildschirm installieren">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>App installieren</span>
+                </button>
                 <button onclick="refreshAllFeeds(true)" id="btn-refresh" class="flex items-center gap-1 text-white hover:text-brand transition-colors font-medium cursor-pointer" title="Nachrichten jetzt aktualisieren">
                     <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="refresh-icon"></i>
                     <span>Aktualisieren</span>
@@ -183,7 +237,7 @@
 
     <!-- Haupt-Header (Masthead) -->
     <header class="hdr bg-white dark:bg-editorial-darkCard border-b-4 border-brand sticky top-0 z-30 shadow-xs transition-transform duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 
                 <!-- Logo & Untertitel -->
@@ -272,7 +326,7 @@
             </div>
 
             <!-- Kategorie-Navigation (Scope & Ressorts) -->
-            <nav class="mt-4 pt-3 border-t border-slate-100 dark:border-editorial-darkBorder flex items-center gap-3">
+            <nav class="mt-2 pt-2 border-t border-slate-100 dark:border-editorial-darkBorder flex items-center gap-3">
                 <div class="flex items-center gap-1.5 flex-1 min-w-0 overflow-x-auto no-scrollbar" id="category-tabs">
                     <!-- Wird per JS befüllt -->
                 </div>
@@ -281,7 +335,7 @@
     </header>
 
     <!-- Hauptbereich -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3">
         
         <!-- Feiertags-Erinnerung -->
         <div id="holiday-banner" class="hidden mb-4 rounded-2xl bg-brand-light dark:bg-brand-darker/40 border border-brand/50 p-3.5 sm:px-5 flex items-center justify-between gap-3">
@@ -309,35 +363,6 @@
             </button>
         </div>
 
-        <!-- Wetter & Unwetter -->
-        <section id="weather-panel" class="bm-hide mb-6 bg-white dark:bg-editorial-darkCard rounded-2xl border border-slate-200 dark:border-editorial-darkBorder shadow-2xs overflow-hidden">
-            <div class="flex items-center justify-between gap-3 px-4 py-3 cursor-pointer select-none" onclick="toggleWeatherPanel()">
-                <div class="flex items-center gap-2 min-w-0 flex-wrap">
-                    <i data-lucide="cloud-sun" class="w-5 h-5 text-sky-600 dark:text-sky-400 shrink-0"></i>
-                    <h2 id="weather-title" class="text-sm font-bold text-slate-900 dark:text-white truncate">Wetter &amp; Unwetter</h2>
-                    <span id="weather-alert-badge" class="hidden px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"></span>
-                </div>
-                <div class="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400 shrink-0">
-                    <span id="weather-updated" class="hidden sm:inline"></span>
-                    <button onclick="event.stopPropagation(); loadWeatherPanel(true)" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title="Wetter aktualisieren">
-                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                    </button>
-                    <span id="weather-chevron" class="transition-transform duration-200 inline-flex">
-                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                    </span>
-                </div>
-            </div>
-            <div id="weather-body" class="px-4 pb-4 pt-3 space-y-3 border-t border-slate-100 dark:border-slate-800">
-                <div id="weather-warning"></div>
-                <div id="weather-content" class="text-sm text-slate-500 dark:text-slate-400">Lade Wetter...</div>
-                <p class="text-[11px] text-slate-400 dark:text-slate-500">
-                    Die Warnungen werden aus den Vorhersagedaten von Open-Meteo für die nächsten 24 Stunden berechnet und ersetzen keine amtlichen Warnungen:
-                    <a href="https://warnung.bund.de" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-700 dark:hover:text-slate-300">warnung.bund.de</a>,
-                    <a href="https://www.dwd.de" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-700 dark:hover:text-slate-300">DWD</a>.
-                </p>
-            </div>
-        </section>
-
         <!-- Merkliste-Kopf (nur in der Merkliste sichtbar) -->
         <div id="bookmarks-header" class="hidden mb-5 rounded-2xl border-2 border-amber-400 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-600/70 p-4 sm:px-5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -357,35 +382,24 @@
         </div>
 
         <!-- Steuerungsleiste: Quellen-Pills, Anti-Paywall-Status, Sortierung & Ansicht -->
-        <div class="bg-white dark:bg-editorial-darkCard rounded-2xl border border-slate-200 dark:border-editorial-darkBorder p-3.5 mb-6 shadow-2xs space-y-3">
+        <div class="bg-white dark:bg-editorial-darkCard rounded-2xl border border-slate-200 dark:border-editorial-darkBorder p-2.5 mb-3 shadow-2xs space-y-1.5">
             
             <!-- Obere Zeile: Anti-Paywall Schutz-Badge & Sortierung/Ansicht -->
             <div class="flex flex-wrap items-center justify-between gap-3">
                 
-                <!-- Anti-Paywall Status & Toggle -->
-                <div class="bm-hide flex items-center gap-2 flex-wrap">
-                    <button onclick="togglePaywallFilter()" id="btn-paywall-filter" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70" title="Filtert SPIEGEL+, RP+, SZ+, FAZ+, Z+, WELT+, BILDplus und Abo-Links automatisch aus">
-                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 dark:text-emerald-400" id="paywall-shield-icon"></i>
-                        <span id="paywall-filter-label">Nur freie Artikel (Ohne Plus/Abo)</span>
-                    </button>
-                    <span id="blocked-paywall-badge" class="hidden sm:inline-block text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">
-                        0 Plus-Inhalte blockiert
-                    </span>
-                </div>
-
                 <!-- Sortierung & Layout-Umschalter -->
-                <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
+                <div class="flex items-center justify-between w-full gap-2">
                     
                     <!-- Trefferanzahl -->
-                    <span id="results-counter" class="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1">
+                    <span id="results-counter" class="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">
                         0 Meldungen
                     </span>
 
                     <!-- Sortier-Dropdown -->
-                    <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl">
+                    <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-xl flex-1 min-w-0">
                         <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 text-slate-500"></i>
                         <label for="sort-select" class="text-xs font-medium text-slate-500 dark:text-slate-400 hidden sm:inline">Sortieren:</label>
-                        <select id="sort-select" onchange="handleSortChange(this.value)" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer">
+                        <select id="sort-select" onchange="handleSortChange(this.value)" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer w-full min-w-0">
                             <option value="newest" class="dark:bg-slate-800">Neueste zuerst</option>
                             <option value="priority" class="dark:bg-slate-800">Relevanz & Eilmeldungen</option>
                             <option value="local_first" class="dark:bg-slate-800">Lokal (Umkreis) zuerst</option>
@@ -397,7 +411,7 @@
                     </div>
 
                     <!-- Ansichtsmodus: Karten vs. Kompakt-Ticker -->
-                    <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl" role="group" aria-label="Ansicht wählen">
+                    <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl shrink-0" role="group" aria-label="Ansicht wählen">
                         <button onclick="setViewMode('grid')" id="view-grid-btn" class="p-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs transition cursor-pointer" title="Kartenansicht">
                             <i data-lucide="layout-grid" class="w-4 h-4"></i>
                         </button>
@@ -409,7 +423,7 @@
             </div>
 
             <!-- Orts-Auswahl (Umkreis & Kreise) -->
-            <div class="bm-hide pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <div class="bm-hide pt-1.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 overflow-x-auto no-scrollbar">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 shrink-0 mr-1 flex items-center gap-1">
                     <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>Ort:
                 </span>
@@ -419,13 +433,42 @@
             </div>
 
             <!-- Untere Zeile: Horizontale Quellen-Pills -->
-            <div class="bm-hide pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <div class="bm-hide pt-1.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 overflow-x-auto no-scrollbar">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 shrink-0 mr-1">Portal:</span>
                 <div id="source-filter-pills" class="flex items-center gap-1.5">
                     <!-- Dynamische Quellen-Buttons -->
                 </div>
             </div>
         </div>
+
+        <!-- Wetter & Unwetter -->
+        <section id="weather-panel" class="bm-hide mb-3 bg-white dark:bg-editorial-darkCard rounded-2xl border border-slate-200 dark:border-editorial-darkBorder shadow-2xs overflow-hidden">
+            <div class="flex items-center justify-between gap-2 px-3 py-2 cursor-pointer select-none" onclick="toggleWeatherPanel()">
+                <div class="flex items-center gap-2 min-w-0 flex-wrap">
+                    <i data-lucide="cloud-sun" class="w-5 h-5 text-sky-600 dark:text-sky-400 shrink-0"></i>
+                    <h2 id="weather-title" class="text-sm font-bold text-slate-900 dark:text-white truncate">Wetter</h2>
+                    <span id="weather-now" class="text-sm font-semibold text-slate-700 dark:text-slate-200"></span>
+                    <span id="weather-alert-badge" class="hidden px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"></span>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                    <span id="weather-updated" class="hidden sm:inline"></span>
+                    <button onclick="event.stopPropagation(); loadWeatherPanel(true)" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title="Wetter aktualisieren">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </button>
+                    <span id="weather-chevron" class="transition-transform duration-200 inline-flex">
+                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </span>
+                </div>
+            </div>
+            <div id="weather-body" class="px-3 pb-2 pt-2 space-y-1.5 border-t border-slate-100 dark:border-slate-800">
+                <div id="weather-warning"></div>
+                <div id="weather-content" class="text-sm text-slate-500 dark:text-slate-400">Lade Wetter...</div>
+                <p class="text-[11px] text-slate-400 dark:text-slate-500">
+                    Warnungen aus Open-Meteo-Daten (24 h), keine amtlichen Warnungen:
+                    <a href="https://warnung.bund.de" target="_blank" rel="noopener noreferrer" class="underline">warnung.bund.de</a> · <a href="https://www.dwd.de" target="_blank" rel="noopener noreferrer" class="underline">DWD</a>
+                </p>
+            </div>
+        </section>
 
         <!-- Ladeanzeige beim Abrufen von Live-Feeds -->
         <div id="loading-bar" class="hidden mb-6 bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800/60 text-cyan-800 dark:text-cyan-200 px-4 py-3 rounded-2xl flex items-center justify-between text-sm">
@@ -437,7 +480,7 @@
         </div>
 
         <!-- Nachrichten-Container -->
-        <div id="news-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div id="news-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             <!-- Artikel werden hier gerendert -->
         </div>
 
@@ -462,7 +505,7 @@
             <div>
                 <span class="font-serif font-bold text-slate-800 dark:text-slate-200 text-sm">CHRISOPHY NEWS</span>
                 <span class="mx-2">•</span>
-                <span>Freie & gefilterte deutsche Portale plus lokale Nachrichten aus Willich, Kaarst, Meerbusch, Düsseldorf, Neuss, Krefeld, Viersen, Tönisvorst, Kempen und Mönchengladbach.</span>
+                <span>Freie & gefilterte Nachrichten aus Düsseldorf, Kaarst, Kempen, Krefeld, Meerbusch, Mönchengladbach, Neuss, Viersen und Willich.</span>
             </div>
             <div class="flex items-center gap-4">
                 <button onclick="markAllAsRead()" class="hover:text-slate-800 dark:hover:text-slate-200 underline cursor-pointer">Alle als gelesen markieren</button>
@@ -541,6 +584,18 @@
     <!-- ===================================================================== -->
     <!-- MODAL 2: QUELLEN & RSS-FEEDS VERWALTEN                                -->
     <!-- ===================================================================== -->
+    <div id="install-modal" class="fixed inset-0 z-[60] hidden items-end sm:items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs" onclick="closeModalOnBackdrop(event, 'install-modal')">
+        <div class="bg-white dark:bg-editorial-darkCard border border-slate-200 dark:border-editorial-darkBorder rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Als App installieren</h3>
+                <button onclick="closeInstallModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="install-steps" class="p-5 text-sm text-slate-700 dark:text-slate-200 space-y-2"></div>
+        </div>
+    </div>
+
     <div id="holiday-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs" onclick="closeModalOnBackdrop(event, 'holiday-modal')">
         <div class="bg-white dark:bg-editorial-darkCard border border-slate-200 dark:border-editorial-darkBorder rounded-2xl max-w-md w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
@@ -688,7 +743,7 @@
 
             <div class="px-6 py-4 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                 <span class="text-xs text-slate-500 dark:text-slate-400">
-                    Plus-Filter ist <strong id="modal-filter-status-text" class="text-emerald-600 dark:text-emerald-400">AKTIV</strong>
+                    Es werden nur frei lesbare Artikel gezeigt.
                 </span>
                 <button onclick="closeSourcesModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold cursor-pointer">
                     Fertig
@@ -1338,6 +1393,7 @@
             const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
             document.getElementById('current-date').textContent = new Date().toLocaleDateString('de-DE', dateOptions);
             try { renderHolidays(); } catch (e) { console.error('Feiertage:', e); }
+            updateInstallButton();
             document.addEventListener('visibilitychange', () => { if (!document.hidden) { try { renderHolidays(); } catch (e) {} } });
 
             if (localStorage.getItem('un_theme') === 'dark' || (!localStorage.getItem('un_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -1392,14 +1448,12 @@
                 }
 
                 const savedPlace = localStorage.getItem('un_place');
-                if (savedPlace === 'ALL' || PLACES.some(pl => pl.id === savedPlace)) {
+                if (savedPlace === 'ALL' || PLACES.some(pl => pl.id === savedPlace && pl.type !== 'Kreis')) {
                     state.selectedPlace = savedPlace;
                 }
 
                 const savedPaywallPref = localStorage.getItem('un_hide_paywall');
-                if (savedPaywallPref !== null) {
-                    state.hidePaywall = savedPaywallPref === 'true';
-                }
+                state.hidePaywall = true;
             } catch (e) {
                 console.warn('Fehler beim Laden aus localStorage:', e);
                 state.sources = DEFAULT_SOURCES.map(s => ({ ...s, enabled: s.enabled !== false }));
@@ -1754,7 +1808,11 @@
 
                 if (!enabledSourceIds.has(article.sourceId)) return false;
 
-                if (state.selectedSource !== 'ALL' && article.sourceId !== state.selectedSource) {
+                if (state.selectedSource === 'GROUP:Lokal' || state.selectedSource === 'GROUP:Bund') {
+                    const srcOfArticle = state.sources.find(x => x.id === article.sourceId);
+                    const isLocalSrc = !!srcOfArticle && srcOfArticle.scope === 'Lokal';
+                    if (isLocalSrc !== (state.selectedSource === 'GROUP:Lokal')) return false;
+                } else if (state.selectedSource !== 'ALL' && article.sourceId !== state.selectedSource) {
                     return false;
                 }
 
@@ -1869,18 +1927,34 @@
                 </button>
             `;
 
-            enabledSources.forEach(src => {
+            const shortOf = src => src.name.replace(' (Ohne RP+)', '').replace(' (Frei)', '');
+            const sorted = [...enabledSources].sort((x, y) => {
+                const gx = x.scope === 'Lokal' ? 0 : 1, gy = y.scope === 'Lokal' ? 0 : 1;
+                if (gx !== gy) return gx - gy;
+                return shortOf(x).localeCompare(shortOf(y), 'de', { sensitivity: 'base' });
+            });
+
+            let lastGroup = null;
+            sorted.forEach(src => {
+                const group = src.scope === 'Lokal' ? 'Lokal' : 'Bund & Welt';
+                if (group !== lastGroup) {
+                    const cnt = sorted.filter(s => (s.scope === 'Lokal' ? 'Lokal' : 'Bund & Welt') === group).length;
+                    const gid = group === 'Lokal' ? 'GROUP:Lokal' : 'GROUP:Bund';
+                    const on = state.selectedSource === gid;
+                    const gcls = group === 'Lokal'
+                        ? (on ? 'bg-emerald-600 text-white' : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300')
+                        : (on ? 'bg-slate-700 text-white dark:bg-slate-200 dark:text-slate-900' : 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100');
+                    html += `<button onclick="selectSource('${gid}')" class="shrink-0 ml-2 px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wide transition cursor-pointer ${gcls}">${group} (${cnt})</button>`;
+                    lastGroup = group;
+                }
                 const isSelected = state.selectedSource === src.id;
                 const cls = isSelected
                     ? 'bg-black text-brand-yellow dark:bg-brand-yellow dark:text-black font-semibold ring-2 ring-brand/40'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
 
-                const shortName = src.name.replace(' (Ohne RP+)', '').replace(' (Frei)', '');
-
                 html += `
-                    <button onclick="selectSource('${src.id}')" class="px-2.5 py-1 rounded-lg text-xs transition shrink-0 cursor-pointer flex items-center gap-1.5 ${cls}">
-                        <span>${shortName}</span>
-                        ${src.scope === 'Lokal' ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" title="Lokales Portal"></span>' : ''}
+                    <button onclick="selectSource('${src.id}')" class="px-2.5 py-1 rounded-lg text-xs transition shrink-0 cursor-pointer ${cls}">
+                        ${shortOf(src)}
                     </button>
                 `;
             });
@@ -1921,7 +1995,7 @@
             const articles = getFilteredAndSortedArticles();
             counter.textContent = state.showBookmarksOnly
                 ? `${articles.length} gemerkt`
-                : `${articles.length} ${articles.length === 1 ? 'freie Meldung' : 'freie Meldungen'}`;
+                : `${articles.length} ${articles.length === 1 ? 'Meldung' : 'Meldungen'}`;
 
             // Eilmeldung prüfen (niemals Plus-Artikel als Eilmeldung anzeigen)
             const breakingArticle = state.articles.find(a => a.isBreaking && (!state.hidePaywall || !a.isPaywall));
@@ -1945,10 +2019,10 @@
             container.classList.remove('hidden');
 
             if (state.viewMode === 'grid') {
-                container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6';
+                container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3';
                 container.innerHTML = articles.map(article => createCardHTML(article)).join('');
             } else {
-                container.className = 'flex flex-col gap-3';
+                container.className = 'flex flex-col gap-2';
                 container.innerHTML = articles.map(article => createListRowHTML(article)).join('');
             }
 
@@ -1983,7 +2057,7 @@
                 <article style="--acc:${catAccent(article)}" class="news-card group bg-white dark:bg-editorial-darkCard rounded-2xl border ${article.isBreaking ? 'border-brand-yellow ring-2 ring-brand-yellow/50' : 'border-slate-200 dark:border-editorial-darkBorder'} p-5 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-600 transition-all duration-200 ${isRead ? 'opacity-80' : ''}">
                     <div>
                         <!-- Obere Metazeile: Quelle & Region -->
-                        <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold tracking-wide ${article.sourceColor}">
                                     ${article.sourceName.replace(' (Ohne RP+)', '').replace(' (Frei)', '')}
@@ -2002,7 +2076,7 @@
                         </div>
 
                         <!-- Kategorie & Zeit -->
-                        <div class="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500 mb-2">
+                        <div class="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500 mb-1">
                             <span class="font-bold" style="color:var(--acc)">${article.category}</span>
                             <span>•</span>
                             <span>${timeAgo}</span>
@@ -2010,7 +2084,7 @@
                         </div>
 
                         <!-- Schlagzeile -->
-                        <h2 onclick="openArticleModal('${article.id}')" class="font-serif text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-dark dark:group-hover:text-brand transition-colors leading-snug mb-2.5 cursor-pointer">
+                        <h2 onclick="openArticleModal('${article.id}')" class="font-serif text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-dark dark:group-hover:text-brand transition-colors leading-snug mb-1.5 cursor-pointer">
                             ${article.isBreaking ? '<span class="inline-block mr-1.5 px-1.5 py-0.5 text-[10px] font-sans font-black uppercase bg-black text-brand-yellow rounded align-middle">Eil</span>' : ''}${article.title}
                         </h2>
 
@@ -2021,7 +2095,7 @@
                     </div>
 
                     <!-- Fußzeile der Karte -->
-                    <div class="mt-5 pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+                    <div class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
                         <button onclick="openArticleModal('${article.id}')" class="font-semibold text-slate-800 dark:text-slate-200 hover:text-brand-dark dark:hover:text-brand flex items-center gap-1 transition cursor-pointer">
                             <span>Artikel lesen</span>
                             <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
@@ -2106,7 +2180,7 @@
                 </button>
             `;
 
-            PLACES.forEach(pl => {
+            PLACES.filter(pl => pl.type !== 'Kreis').forEach(pl => {
                 const cls = state.selectedPlace === pl.id
                     ? (pl.type === 'Kreis' ? 'bg-black text-brand-yellow font-semibold dark:bg-brand-yellow dark:text-black' : activeCls)
                     : idleCls;
@@ -2455,6 +2529,67 @@
             modal.classList.remove('flex');
         }
 
+        let deferredInstallPrompt = null;
+
+        function isStandalone() {
+            return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+        }
+
+        function updateInstallButton() {
+            const btn = document.getElementById('btn-install');
+            if (!btn) return;
+            const hide = isStandalone() || !/^https?:$/.test(location.protocol);
+            btn.classList.toggle('hidden', hide);
+            btn.classList.toggle('flex', !hide);
+        }
+
+        window.addEventListener('beforeinstallprompt', e => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            updateInstallButton();
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            updateInstallButton();
+            showToast('Chrisophy News ist jetzt auf deinem Startbildschirm.');
+        });
+
+        async function installApp() {
+            if (deferredInstallPrompt) {
+                const p = deferredInstallPrompt;
+                deferredInstallPrompt = null;
+                try {
+                    await p.prompt();
+                    await p.userChoice;
+                } catch (e) {}
+                return;
+            }
+            const ua = navigator.userAgent || '';
+            const isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const steps = isIOS
+                ? ['Tippe unten in Safari auf das <strong>Teilen-Symbol</strong> (Quadrat mit Pfeil).', 'Wähle <strong>„Zum Home-Bildschirm“</strong>.', 'Bestätige mit <strong>„Hinzufügen“</strong>.']
+                : ['Tippe oben rechts im Browser auf die <strong>drei Punkte ⋮</strong>.', 'Wähle <strong>„App installieren“</strong> oder <strong>„Zum Startbildschirm hinzufügen“</strong>.', 'Bestätige mit <strong>„Installieren“</strong> bzw. <strong>„Hinzufügen“</strong>.'];
+            document.getElementById('install-steps').innerHTML = steps.map((s, i) => '<p><span class="inline-flex w-6 h-6 rounded-full bg-brand text-black font-bold items-center justify-center mr-2 text-xs">' + (i + 1) + '</span>' + s + '</p>').join('') +
+                '<p class="text-xs text-slate-500 dark:text-slate-400 pt-1">Danach startet die Seite wie eine App, ohne Adressleiste.</p>';
+            const modal = document.getElementById('install-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeInstallModal() {
+            const modal = document.getElementById('install-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            });
+        }
+
         let shareArticleId = null;
 
         function shareData() {
@@ -2544,6 +2679,7 @@
         }
 
         function updatePaywallButtonUI() {
+            if (!document.getElementById('btn-paywall-filter')) return;
             const btn = document.getElementById('btn-paywall-filter');
             const label = document.getElementById('paywall-filter-label');
             const modalStatus = document.getElementById('modal-filter-status-text');
@@ -3222,10 +3358,15 @@
             const analyses = data.map(d => analyzeWeatherWarnings(d));
             const alertCount = analyses.filter(a => a.level >= 2).length;
 
+            const nowEl = document.getElementById('weather-now');
             if (key === 'ALL') {
-                title.textContent = 'Wetter & Unwetter im Umkreis';
+                title.textContent = 'Wetter im Umkreis';
+                nowEl.innerHTML = '';
             } else {
-                title.textContent = 'Wetter & Unwetter: ' + placeNameById(key);
+                title.textContent = 'Wetter ' + placeNameById(key);
+                const d0 = data[0];
+                const i0 = weatherNowIndex(d0);
+                nowEl.innerHTML = weatherInfo(d0.hourly.weather_code[i0]).icon + ' ' + Math.round(d0.hourly.temperature_2m[i0]) + '°';
             }
 
             if (alertCount > 0) {
@@ -3242,20 +3383,20 @@
             data.forEach((d, i) => {
                 const a = analyses[i];
                 if (a.items.length === 0) return;
-                const prefix = key === 'ALL' ? `<strong>${placeNameById(ids[i])}:</strong> ` : '';
-                warnHtml += `
-                    <div class="rounded-xl border-l-4 px-3.5 py-2.5 text-sm leading-snug ${warningLevelClasses(a.level)}">
-                        <div class="font-bold text-xs uppercase tracking-wide mb-1">${a.level >= 3 ? 'Unwetterwarnung' : (a.level === 2 ? 'Wetterwarnung' : 'Wetterhinweis')}</div>
-                        <div>${prefix}${a.items.map(it => it.text).join('<br>')}</div>
-                    </div>`;
+                if (key === 'ALL') {
+                    const emojis = a.items.map(it => it.text.split(' ')[0]).join('');
+                    const tip = a.items.map(it => it.text).join(' | ').replace(/"/g, '');
+                    warnHtml += `<button onclick="selectPlace('${ids[i]}')" title="${tip}" class="inline-block rounded-lg border-l-4 px-2 py-0.5 text-sm cursor-pointer ${warningLevelClasses(a.level)}"><strong>${placeNameById(ids[i])}</strong> ${emojis}</button>`;
+                } else {
+                    a.items.forEach(it => {
+                        warnHtml += `<span class="inline-block rounded-lg border-l-4 px-2.5 py-1 text-sm leading-snug ${warningLevelClasses(it.level)}">${it.text}</span>`;
+                    });
+                }
             });
-            if (!warnHtml) {
-                warnHtml = `<div class="rounded-xl border-l-4 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 px-3.5 py-2 text-sm">Keine Unwetter-Anzeichen in den nächsten 24 Stunden.</div>`;
-            }
-            warningBox.innerHTML = `<div class="space-y-2">${warnHtml}</div>`;
+            warningBox.innerHTML = warnHtml ? `<div class="flex flex-wrap gap-1.5">${warnHtml}</div>` : '';
 
             if (key === 'ALL') {
-                content.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2';
+                content.className = 'flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5';
                 content.innerHTML = data.map((d, i) => {
                     const idx = weatherNowIndex(d);
                     const nowTemp = Math.round(d.hourly.temperature_2m[idx]);
@@ -3264,7 +3405,7 @@
                     const tMin = Math.round(d.daily.temperature_2m_min[0]);
                     const warn = analyses[i].level >= 2 ? `<span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full ${analyses[i].level >= 3 ? 'bg-red-600' : 'bg-amber-500'}"></span>` : '';
                     return `
-                        <button onclick="selectPlace('${ids[i]}')" class="relative text-left rounded-xl border p-2.5 transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer ${info.cls}" title="${info.label}, Details für ${placeNameById(ids[i])}">
+                        <button onclick="selectPlace('${ids[i]}')" class="relative text-left shrink-0 min-w-[8.5rem] rounded-xl border px-2.5 py-1.5 transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer ${info.cls}" title="${info.label}, Details für ${placeNameById(ids[i])}">
                             ${warn}
                             <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 truncate">${placeNameById(ids[i])}</div>
                             <div class="flex items-center justify-between mt-1">
@@ -3277,7 +3418,7 @@
             } else {
                 const d = data[0];
                 weatherModalData = d;
-                content.className = 'grid gap-2 grid-cols-[repeat(auto-fill,minmax(92px,1fr))]';
+                content.className = 'flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5';
                 content.innerHTML = d.daily.time.map((time, i) => {
                     const code = d.daily.weather_code[i];
                     const tMax = d.daily.temperature_2m_max[i];
@@ -3288,10 +3429,10 @@
                     else if (tMin <= 0) cls = 'bg-cyan-50 border-cyan-200 dark:bg-cyan-950/30 dark:border-cyan-900/60';
                     const date = new Date(time + 'T12:00:00');
                     return `
-                        <button onclick="openWeatherDay(${i})" class="rounded-xl border px-2 py-2.5 text-center transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer ${cls}" title="${info.label}">
+                        <button onclick="openWeatherDay(${i})" class="shrink-0 min-w-[4.6rem] rounded-xl border px-2 py-1.5 text-center transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer ${cls}" title="${info.label}">
                             <div class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">${date.toLocaleDateString('de-DE', { weekday: 'short' })}</div>
                             <div class="text-[11px] text-slate-400">${date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}</div>
-                            <div class="text-3xl my-1.5 leading-none">${info.icon}</div>
+                            <div class="text-2xl my-0.5 leading-none">${info.icon}</div>
                             <div class="font-extrabold text-slate-900 dark:text-white">${Math.round(tMax)}°</div>
                             <div class="text-xs text-sky-700 dark:text-sky-400">${Math.round(tMin)}°</div>
                         </button>`;
@@ -3352,7 +3493,7 @@
         function initWeather() {
             try {
                 const savedOpen = localStorage.getItem('un_weather_open');
-                state.weatherOpen = savedOpen === null ? window.innerWidth >= 640 : savedOpen === 'true';
+                state.weatherOpen = savedOpen === null ? true : savedOpen === 'true';
             } catch (e) {}
             applyWeatherOpenState();
             loadWeatherPanel(false);
