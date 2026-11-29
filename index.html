@@ -648,7 +648,7 @@
                 isCompletelyFree: true,
                 defaultCategory: 'Technologie',
                 color: 'bg-amber-700 text-white',
-                enabled: true,
+                enabled: false,
                 custom: false
             },
             {
@@ -660,7 +660,7 @@
                 isCompletelyFree: true,
                 defaultCategory: 'Sport',
                 color: 'bg-rose-700 text-white',
-                enabled: true,
+                enabled: false,
                 custom: false
             },
 
@@ -710,7 +710,7 @@
                 isCompletelyFree: false,
                 defaultCategory: 'Wirtschaft',
                 color: 'bg-zinc-800 text-white dark:bg-zinc-700',
-                enabled: true,
+                enabled: false,
                 custom: false
             },
             {
@@ -722,7 +722,7 @@
                 isCompletelyFree: false,
                 defaultCategory: 'Wirtschaft',
                 color: 'bg-orange-700 text-white',
-                enabled: true,
+                enabled: false,
                 custom: false
             },
             {
@@ -734,7 +734,7 @@
                 isCompletelyFree: false,
                 defaultCategory: 'Technologie',
                 color: 'bg-indigo-700 text-white',
-                enabled: true,
+                enabled: false,
                 custom: false
             },
 
@@ -842,7 +842,7 @@
                 color: 'bg-sky-800 text-white',
                 enabled: true,
                 custom: false
-            },
+            },            
             {
                 id: 'rp_willich',
                 name: 'RP Online Willich (Ohne RP+)',
@@ -905,7 +905,7 @@
             });
         });
 
-        // BILD und EXPRESS: bundesweit bzw. NRW-weit plus je ein Feed für den Umkreis (Google-News-Suche auf die Seite des Verlags)
+        // BILD: bundesweit bzw. NRW-weit plus je ein Feed für den Umkreis (Google-News-Suche auf die Seite des Verlags)
         (function () {
             const placeQuery = PLACES.map(pl => pl.isKreis ? `"${pl.name}"` : pl.name).join(' OR ');
             const gnUrl = (q) => 'https://news.google.com/rss/search?q=' + encodeURIComponent(q) + '&hl=de&gl=DE&ceid=DE:de';
@@ -919,53 +919,6 @@
                     isCompletelyFree: false,
                     defaultCategory: 'Politik',
                     color: 'bg-red-800 text-white',
-                    enabled: true,
-                    custom: false
-                },
-                {
-                    id: 'gn_express_nrw',
-                    name: 'EXPRESS.de (NRW & Köln)',
-                    kind: 'gnews',
-                    placeLabel: 'EXPRESS.de',
-                    url: gnUrl('site:express.de when:2d'),
-                    scope: 'Überregional',
-                    group: 'national_free',
-                    limit: 15,
-                    isCompletelyFree: true,
-                    defaultCategory: 'Politik',
-                    color: 'bg-orange-700 text-white',
-                    enabled: true,
-                    custom: false
-                },
-                {
-                    id: 'gn_bild_lokal',
-                    name: 'BILD.de im Umkreis',
-                    kind: 'gnews',
-                    placeLabel: 'BILD.de im Umkreis',
-                    url: gnUrl('site:bild.de (' + placeQuery + ') when:14d'),
-                    scope: 'Lokal',
-                    group: 'local',
-                    places: [],
-                    limit: 30,
-                    isCompletelyFree: false,
-                    defaultCategory: 'Blaulicht',
-                    color: 'bg-red-800 text-white',
-                    enabled: true,
-                    custom: false
-                },
-                {
-                    id: 'gn_express_lokal',
-                    name: 'EXPRESS.de im Umkreis',
-                    kind: 'gnews',
-                    placeLabel: 'EXPRESS.de im Umkreis',
-                    url: gnUrl('site:express.de (' + placeQuery + ') when:14d'),
-                    scope: 'Lokal',
-                    group: 'local',
-                    places: [],
-                    limit: 30,
-                    isCompletelyFree: false,
-                    defaultCategory: 'Blaulicht',
-                    color: 'bg-orange-700 text-white',
                     enabled: true,
                     custom: false
                 }
@@ -1127,20 +1080,20 @@
             }
 
             try {
-                // Version v5 stellt sicher, dass BILD und EXPRESS sofort aktiviert sind
+                // Version v5 stellt sicher, dass BILD sofort aktiviert sind
                 const savedVersion = localStorage.getItem('un_sources_version');
                 const savedSources = JSON.parse(localStorage.getItem('un_sources'));
-                if (savedVersion === 'v6' && Array.isArray(savedSources) && savedSources.length > 0) {
+                if (savedVersion === 'v8' && Array.isArray(savedSources) && savedSources.length > 0) {
                     state.sources = savedSources;
                 } else {
                     const customOnes = Array.isArray(savedSources)
                         ? savedSources.filter(s => s.custom).map(s => ({ ...s, enabled: true }))
                         : [];
                     state.sources = [
-                        ...DEFAULT_SOURCES.map(s => ({ ...s, enabled: true })),
+                        ...DEFAULT_SOURCES.map(s => ({ ...s, enabled: s.enabled !== false })),
                         ...customOnes
                     ];
-                    localStorage.setItem('un_sources_version', 'v6');
+                    localStorage.setItem('un_sources_version', 'v8');
                     localStorage.setItem('un_sources', JSON.stringify(state.sources));
                 }
 
@@ -1172,7 +1125,7 @@
                 }
             } catch (e) {
                 console.warn('Fehler beim Laden aus localStorage:', e);
-                state.sources = DEFAULT_SOURCES.map(s => ({ ...s, enabled: true }));
+                state.sources = DEFAULT_SOURCES.map(s => ({ ...s, enabled: s.enabled !== false }));
             }
 
             // Sofortige Erstbefüllung, damit die Seite direkt Inhalte zeigt
@@ -1218,7 +1171,7 @@
         function saveState() {
             try {
                 localStorage.setItem('un_sources', JSON.stringify(state.sources));
-                localStorage.setItem('un_sources_version', 'v6');
+                localStorage.setItem('un_sources_version', 'v8');
                 localStorage.setItem('un_bookmarks', JSON.stringify(state.bookmarks));
                 localStorage.setItem('un_read', JSON.stringify(state.readIds));
                 localStorage.setItem('un_sort', state.sortBy);
@@ -2296,7 +2249,7 @@
         }
 
         function resetDefaultSources() {
-            state.sources = DEFAULT_SOURCES.map(s => ({ ...s, enabled: true }));
+            state.sources = DEFAULT_SOURCES.map(s => ({ ...s, enabled: s.enabled !== false }));
             state.selectedSource = 'ALL';
             saveState();
             updateActiveSourcesBadge();
