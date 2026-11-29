@@ -590,17 +590,8 @@
                 </button>
             </div>
             <div class="p-4 overflow-y-auto space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                    <label class="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer">
-                        <input id="radio-adfree-only" type="checkbox" onchange="renderRadioList()" class="w-4 h-4 accent-slate-800">
-                        Nur werbefreie Sender
-                    </label>
-                    <span id="radio-status" class="text-xs text-slate-500 dark:text-slate-400"></span>
-                </div>
+                <span id="radio-status" class="block text-xs text-slate-500 dark:text-slate-400 min-h-[1rem]"></span>
                 <div id="radio-list" class="space-y-2"></div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                    Werbefrei sind die öffentlich-rechtlichen Sender mit dem Siegel. Lokale Privatsender senden ihre Werbung im Programm selbst, das lässt sich hier nicht herausfiltern. Die Seite selbst zeigt keine Werbung.
-                </p>
             </div>
         </div>
     </div>
@@ -2524,46 +2515,142 @@
         // 11. QUELLENVERWALTUNG (MODAL MIT GRUPPIERUNG & PRESETS)
         // ---------------------------------------------------------------------
         const RADIO_STATIONS = [
-            { id: 'wdr5', name: 'WDR 5', info: 'Nachrichten, Politik und Hintergrund', adfree: true, url: 'https://wdr-wdr5-live.icecastssl.wdr.de/wdr/wdr5/live/mp3/128/stream.mp3' },
-            { id: 'dlf', name: 'Deutschlandfunk', info: 'Nachrichten, Hintergrund, Kultur', adfree: true, url: 'https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3' },
-            { id: 'dlf_kultur', name: 'Deutschlandfunk Kultur', info: 'Kultur, Musik, Gespräche', adfree: true, url: 'https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3' },
-            { id: 'dlf_nova', name: 'Deutschlandfunk Nova', info: 'Wissen, Musik, Gesellschaft', adfree: true, url: 'https://st03.sslstream.dlf.de/dlf/03/128/mp3/stream.mp3' },
-            { id: 'wdr3', name: 'WDR 3', info: 'Klassik und Kultur', adfree: true, url: 'https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/128/stream.mp3' },
-            { id: 'wdr2_rheinland', name: 'WDR 2 Rheinland', info: 'Regionalprogramm für das Rheinland', adfree: false, url: 'https://wdr-wdr2-rheinland.icecastssl.wdr.de/wdr/wdr2/rheinland/mp3/128/stream.mp3' },
-            { id: 'antenne_duesseldorf', name: 'Antenne Düsseldorf', info: 'Lokalradio Düsseldorf', adfree: false, search: 'Antenne Düsseldorf' },
-            { id: 'radio_ne_ws', name: 'Radio NE-WS 89.4', info: 'Lokalradio Rhein-Kreis Neuss', adfree: false, search: 'NE-WS 89.4' },
-            { id: 'radio_901', name: 'Radio 90,1', info: 'Lokalradio Mönchengladbach', adfree: false, search: 'Radio 90,1' },
-            { id: 'radio_neandertal', name: 'Radio Neandertal', info: 'Lokalradio Kreis Mettmann', adfree: false, search: 'Radio Neandertal' }
+            { id: '1live', name: '1LIVE', info: 'Pop, Hits und Comedy aus Köln', urls: ['https://icecast.wdr.de/wdr/1live/originale/mp3/128/stream.mp3', 'https://wdr-1live-live.icecastssl.wdr.de/wdr/1live/live/mp3/128/stream.mp3'] },
+            { id: '1live_diggi', name: '1LIVE DIGGI', info: 'Aktuelle Hits und Newcomer', urls: ['https://wdr-1live-diggi.icecastssl.wdr.de/wdr/1live/diggi/mp3/128/stream.mp3', 'https://wdr-radio.ard-mcdn.de/wdr/radio/1livediggi/hls/master.m3u8'] },
+            { id: '1live_dance', name: '1LIVE DANCE', info: 'Dance Hits', urls: ['https://wdr-1live-dancehits.icecast.wdr.de/wdr/1live/dancehits/mp3/128/stream.mp3'] },
+            { id: 'wdr2_rheinland', name: 'WDR 2 Rheinland', info: 'Regionalprogramm für das Rheinland', urls: ['https://wdr-wdr2-rheinland.icecastssl.wdr.de/wdr/wdr2/rheinland/mp3/128/stream.mp3'] },
+            { id: 'antenne_duesseldorf', name: 'Antenne Düsseldorf', info: 'Lokalradio Düsseldorf', urls: ['https://antenneduesseldorf.cast.addradio.de/antenneduesseldorf/simulcast/high/stream.mp3'], search: 'Antenne Düsseldorf' },
+            { id: 'wdr5', name: 'WDR 5', info: 'Nachrichten, Politik und Hintergrund', urls: ['https://wdr-wdr5-live.icecastssl.wdr.de/wdr/wdr5/live/mp3/128/stream.mp3'] },
+            { id: 'dlf', name: 'Deutschlandfunk', info: 'Nachrichten, Hintergrund, Kultur', urls: ['https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3'] },
+            { id: 'dlf_kultur', name: 'Deutschlandfunk Kultur', info: 'Kultur, Musik, Gespräche', urls: ['https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3'] },
+            { id: 'dlf_nova', name: 'Deutschlandfunk Nova', info: 'Wissen, Musik, Gesellschaft', urls: ['https://st03.sslstream.dlf.de/dlf/03/128/mp3/stream.mp3'] },
+            { id: 'wdr3', name: 'WDR 3', info: 'Klassik und Kultur', urls: ['https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/128/stream.mp3'] },
+            { id: 'radio_ne_ws', name: 'Radio NE-WS 89.4', info: 'Lokalradio Rhein-Kreis Neuss', search: 'NE-WS 89.4' },
+            { id: 'radio_901', name: 'Radio 90,1', info: 'Lokalradio Mönchengladbach', search: 'Radio 90,1' },
+            { id: 'radio_neandertal', name: 'Radio Neandertal', info: 'Lokalradio Kreis Mettmann', search: 'Radio Neandertal' }
         ];
-        const radio = { current: null, state: 'stop' };
+        const radio = { current: null, state: 'stop', hls: null, trying: false, token: 0 };
 
         function radioCache() {
             try { return JSON.parse(localStorage.getItem('un_radio_urls')) || {}; } catch (e) { return {}; }
         }
 
-        async function radioResolve(st) {
-            if (st.url) return st.url;
+        function radioRemember(id, url) {
             const cache = radioCache();
-            if (cache[st.id]) return cache[st.id];
+            cache[id] = url;
+            try { localStorage.setItem('un_radio_urls', JSON.stringify(cache)); } catch (e) {}
+        }
+
+        function radioForget(id) {
+            const cache = radioCache();
+            delete cache[id];
+            try { localStorage.setItem('un_radio_urls', JSON.stringify(cache)); } catch (e) {}
+        }
+
+        async function radioSearch(st) {
             const wanted = st.search.toLowerCase().replace(/[^a-z0-9äöüß]+/g, '');
             for (const host of ['de1', 'de2', 'nl1', 'at1']) {
                 try {
-                    const txt = await requestTextWithTimeout('https://' + host + '.api.radio-browser.info/json/stations/search?name=' + encodeURIComponent(st.search) + '&countrycode=DE&hidebroken=true&order=clickcount&reverse=true&limit=10', {}, 8000);
+                    const txt = await requestTextWithTimeout('https://' + host + '.api.radio-browser.info/json/stations/search?name=' + encodeURIComponent(st.search) + '&countrycode=DE&hidebroken=true&order=clickcount&reverse=true&limit=15', {}, 8000);
                     const list = JSON.parse(txt);
-                    const hit = list.find(x => {
-                        const u = x.url_resolved || '';
+                    if (!Array.isArray(list)) continue;
+                    const found = [];
+                    list.forEach(x => {
                         const nm = (x.name || '').toLowerCase().replace(/[^a-z0-9äöüß]+/g, '');
-                        return /^https:\/\//.test(u) && !/\.m3u8?(\?|$)/i.test(u) && nm.includes(wanted);
+                        if (!nm.includes(wanted)) return;
+                        [x.url_resolved, x.url].forEach(u => {
+                            if (!u) return;
+                            const secure = u.replace(/^http:\/\//i, 'https://');
+                            if (/^https:\/\//i.test(secure) && !found.includes(secure)) found.push(secure);
+                        });
                     });
-                    if (hit) {
-                        cache[st.id] = hit.url_resolved;
-                        try { localStorage.setItem('un_radio_urls', JSON.stringify(cache)); } catch (e) {}
-                        return hit.url_resolved;
-                    }
-                    if (Array.isArray(list)) break;
+                    return found.slice(0, 4);
                 } catch (e) {}
             }
-            return null;
+            return [];
+        }
+
+        function radioLoadHls() {
+            return new Promise((resolve, reject) => {
+                if (window.Hls) return resolve();
+                const s = document.createElement('script');
+                s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
+                s.onload = () => resolve();
+                s.onerror = () => reject(new Error('hls'));
+                document.head.appendChild(s);
+            });
+        }
+
+        function radioDetach() {
+            if (radio.hls) { try { radio.hls.destroy(); } catch (e) {} radio.hls = null; }
+        }
+
+        function radioTry(url, token) {
+            const audio = document.getElementById('radio-audio');
+            return new Promise(resolve => {
+                let done = false;
+                const finish = ok => {
+                    if (done) return;
+                    done = true;
+                    clearTimeout(timer);
+                    audio.removeEventListener('playing', onPlaying);
+                    audio.removeEventListener('error', onError);
+                    resolve(ok);
+                };
+                const onPlaying = () => finish(true);
+                const onError = () => finish(false);
+                const timer = setTimeout(() => finish(false), 9000);
+                audio.addEventListener('playing', onPlaying);
+                audio.addEventListener('error', onError);
+                radioDetach();
+                const isHls = /\.m3u8(\?|$)/i.test(url);
+                const start = () => { const pr = audio.play(); if (pr && pr.catch) pr.catch(() => {}); };
+                if (isHls && !audio.canPlayType('application/vnd.apple.mpegurl')) {
+                    radioLoadHls().then(() => {
+                        if (!window.Hls || !window.Hls.isSupported()) return finish(false);
+                        const hls = new window.Hls();
+                        radio.hls = hls;
+                        hls.on(window.Hls.Events.ERROR, (ev, data) => { if (data && data.fatal) finish(false); });
+                        hls.on(window.Hls.Events.MANIFEST_PARSED, start);
+                        hls.loadSource(url);
+                        hls.attachMedia(audio);
+                    }).catch(() => finish(false));
+                } else {
+                    audio.src = url;
+                    start();
+                }
+            });
+        }
+
+        async function radioStart(st) {
+            const token = ++radio.token;
+            const cache = radioCache();
+            const tried = [];
+            const candidates = [];
+            if (cache[st.id]) candidates.push(cache[st.id]);
+            (st.urls || []).forEach(u => { if (!candidates.includes(u)) candidates.push(u); });
+            radio.trying = true;
+            try {
+                for (const u of candidates) {
+                    if (token !== radio.token) return false;
+                    tried.push(u);
+                    if (await radioTry(u, token)) { radioRemember(st.id, u); return true; }
+                }
+                if (st.search) {
+                    radioUI('Suche Stream …');
+                    const found = await radioSearch(st);
+                    for (const u of found) {
+                        if (token !== radio.token) return false;
+                        if (tried.includes(u)) continue;
+                        tried.push(u);
+                        if (await radioTry(u, token)) { radioRemember(st.id, u); return true; }
+                    }
+                }
+                if (cache[st.id]) radioForget(st.id);
+                return false;
+            } finally {
+                radio.trying = false;
+            }
         }
 
         function radioUI(statusText) {
@@ -2588,19 +2675,15 @@
         function renderRadioList() {
             const box = document.getElementById('radio-list');
             if (!box) return;
-            const onlyFree = document.getElementById('radio-adfree-only') && document.getElementById('radio-adfree-only').checked;
-            box.innerHTML = RADIO_STATIONS.filter(s => !onlyFree || s.adfree).map(s => {
+            box.innerHTML = RADIO_STATIONS.map(s => {
                 const active = radio.current && radio.current.id === s.id && radio.state !== 'stop';
                 const playing = active && (radio.state === 'play' || radio.state === 'loading');
-                const badge = s.adfree
-                    ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">werbefrei</span>'
-                    : '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">mit Werbung</span>';
                 return '<div class="flex items-center justify-between gap-3 p-3 rounded-xl border ' + (active ? 'border-brand-dark bg-brand/10' : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/60') + '">' +
-                    '<div class="min-w-0"><div class="flex items-center gap-2"><span class="text-sm font-bold text-slate-900 dark:text-white truncate">' + s.name + '</span>' + badge + '</div>' +
+                    '<div class="min-w-0"><div class="text-sm font-bold text-slate-900 dark:text-white truncate">' + s.name + '</div>' +
                     '<div class="text-xs text-slate-500 dark:text-slate-400 truncate">' + s.info + '</div></div>' +
                     '<button onclick="radioToggle(\'' + s.id + '\')" class="shrink-0 p-2.5 rounded-xl bg-slate-900 text-white dark:bg-brand dark:text-black hover:opacity-90 cursor-pointer" title="' + (playing ? 'Pause' : 'Abspielen') + '">' +
                     '<i data-lucide="' + (playing ? 'pause' : 'play') + '" class="w-4 h-4"></i></button></div>';
-            }).join('') || '<p class="text-sm text-slate-500">Keine Sender.</p>';
+            }).join('');
             lucide.createIcons();
         }
 
@@ -2625,23 +2708,14 @@
             radio.state = 'loading';
             audio.pause();
             radioUI();
-            const url = await radioResolve(st);
+            const ok = await radioStart(st);
             if (radio.current !== st) return;
-            if (!url) {
-                radio.state = 'error';
-                radioUI('Kein Stream gefunden');
-                return;
-            }
-            audio.src = url;
-            try {
-                await audio.play();
+            if (ok) {
                 radio.state = 'play';
                 radioUI();
-            } catch (e) {
-                if (radio.current === st) {
-                    radio.state = 'error';
-                    radioUI('Stream lässt sich nicht abspielen');
-                }
+            } else {
+                radio.state = 'error';
+                radioUI('Sender gerade nicht erreichbar');
             }
         }
 
@@ -2651,7 +2725,9 @@
 
         function radioStop() {
             const audio = document.getElementById('radio-audio');
+            radio.token++;
             audio.pause();
+            radioDetach();
             audio.removeAttribute('src');
             audio.load();
             radio.state = 'stop';
@@ -2675,13 +2751,13 @@
         (function () {
             const audio = document.getElementById('radio-audio');
             audio.addEventListener('error', () => {
-                if (radio.current && radio.state !== 'stop' && audio.getAttribute('src')) {
+                if (!radio.trying && radio.current && radio.state !== 'stop' && audio.getAttribute('src')) {
                     radio.state = 'error';
                     radioUI('Stream nicht erreichbar');
                 }
             });
             audio.addEventListener('stalled', () => { if (radio.state === 'play') radioUI('Verbindung wackelt …'); });
-            audio.addEventListener('playing', () => { if (radio.current && radio.state !== 'stop') { radio.state = 'play'; radioUI(); } });
+            audio.addEventListener('playing', () => { if (radio.current && radio.state !== 'stop' && radio.state !== 'pause') { radio.state = 'play'; radioUI(); } });
         })();
 
         function openSourcesModal() {
