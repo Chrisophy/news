@@ -2991,11 +2991,11 @@
             retryFullText();
         }
 
-        async function fetchViaWorker(link) {
+        async function fetchViaWorker(link, titel, quelle) {
             const worker = getWorkerUrl();
             if (!worker) return null;
             try {
-                const res = await fetch(worker + '/?u=' + encodeURIComponent(link));
+                const res = await fetch(worker + '/?u=' + encodeURIComponent(link) + (titel ? '&t=' + encodeURIComponent(titel) : '') + (quelle ? '&s=' + encodeURIComponent(quelle) : ''));
                 const data = await res.json();
                 if (!data || !data.html) {
                     googleDebug.push('Worker: ' + (data && data.fehler ? data.fehler : 'HTTP ' + res.status) + (data && data.technik ? ' [' + data.technik.join(' ; ') + ']' : ''));
@@ -3029,7 +3029,7 @@
             let target = article.link;
             googleDebug = [];
             if (getWorkerUrl()) {
-                const w = await fetchViaWorker(target);
+                const w = await fetchViaWorker(target, article.title, article.sourceName);
                 if (state.activeModalArticleId !== articleId) return;
                 if (w) {
                     if (w.url && w.url !== article.link) {
