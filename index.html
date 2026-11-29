@@ -535,9 +535,6 @@
     <!-- JAVASCRIPT LOGIK (VOLLSTÄNDIG & BEREINIGT)                            -->
     <!-- ===================================================================== -->
     <script>
-        // ---------------------------------------------------------------------
-        // 0. ORTE & KREISE (UMKREIS)
-        // ---------------------------------------------------------------------
         const PLACES = [
             { id: 'willich', name: 'Willich', type: 'Stadt', kreis: 'kreis_viersen', terms: ['Willich', 'Anrath', 'Schiefbahn', 'Neersen', 'Münchheide'], query: 'Willich' },
             { id: 'kaarst', name: 'Kaarst', type: 'Stadt', kreis: 'rhein_kreis_neuss', terms: ['Kaarst', 'Büttgen', 'Holzbüttgen'], query: 'Kaarst' },
@@ -581,11 +578,7 @@
             return (h >>> 0).toString(36);
         }
 
-        // ---------------------------------------------------------------------
-        // 1. QUELLENLISTE (BUND & WELT, DAZU LOKAL NUR FÜR DEN UMKREIS)
-        // ---------------------------------------------------------------------
         const DEFAULT_SOURCES = [
-            // --- GRUPPE A: ÜBERREGIONAL (100% KOSTENLOS / ÖRR & FREIE PORTALE) ---
             {
                 id: 'tagesschau',
                 name: 'Tagesschau.de (ARD)',
@@ -670,8 +663,6 @@
                 enabled: false,
                 custom: false
             },
-
-            // --- GRUPPE B: ÜBERREGIONAL (MIT AUTOMATISCHEM PLUS-/ABO-FILTER) ---
             {
                 id: 'spiegel',
                 name: 'DER SPIEGEL (Frei)',
@@ -770,7 +761,6 @@
                 custom: false
             },
 
-            // --- GRUPPE C: NRW-WEIT (ALS BUND & WELT-ERGÄNZUNG) ---
             {
                 id: 'wdr',
                 name: 'WDR Aktuell (NRW)',
@@ -796,7 +786,6 @@
                 custom: false
             },
 
-            // --- GRUPPE D: LOKAL (NUR UMKREIS: ARTIKEL MÜSSEN EINEM ORT ZUGEORDNET WERDEN) ---
             {
                 id: 'wdr_rheinland',
                 name: 'WDR Rheinland & Niederrhein',
@@ -929,7 +918,6 @@
             }
         ];
 
-        // Orts-Feeds: pro Stadt und Kreis eine Google-News-Suche (Meldungen der letzten 7 Tage)
         PLACES.forEach(pl => {
             DEFAULT_SOURCES.push({
                 id: 'gn_' + pl.id,
@@ -950,7 +938,6 @@
             });
         });
 
-        // BILD: bundesweit bzw. NRW-weit plus je ein Feed für den Umkreis (Google-News-Suche auf die Seite des Verlags)
         (function () {
             const placeQuery = PLACES.map(pl => pl.isKreis ? `"${pl.name}"` : pl.name).join(' OR ');
             const gnUrl = (q) => 'https://news.google.com/rss/search?q=' + encodeURIComponent(q) + '&hl=de&gl=DE&ceid=DE:de';
@@ -982,9 +969,6 @@
             { id: 'Kultur', label: 'Kultur', icon: 'book-open' }
         ];
 
-        // ---------------------------------------------------------------------
-        // 2. ANTI-PAYWALL / PLUS-ERKENNUNG (STRIKTER FILTER)
-        // ---------------------------------------------------------------------
         function detectPaywall(title = '', summary = '', link = '', rawCategories = []) {
             const combinedText = `${title} ${summary}`.toLowerCase();
             const lowerTitle = title.toLowerCase();
@@ -1057,9 +1041,6 @@
             return false;
         }
 
-        // ---------------------------------------------------------------------
-        // 3. FALLBACK-DATENSATZ (SOFORTIGE DARSTELLUNG BEIM START & OFFLINE-SCHUTZ)
-        // ---------------------------------------------------------------------
         function loadFeedCache() {
             try {
                 const parsed = JSON.parse(localStorage.getItem('un_feed_cache'));
@@ -1090,9 +1071,6 @@
             return out;
         }
 
-        // ---------------------------------------------------------------------
-        // 4. ANWENDUNGSZUSTAND (STATE)
-        // ---------------------------------------------------------------------
         let state = {
             sources: [],
             articles: [],
@@ -1102,8 +1080,8 @@
             weatherOpen: true,
             sortBy: 'newest',
             searchQuery: '',
-            viewMode: 'grid', // 'grid' | 'list'
-            hidePaywall: true, // Standardmäßig strikt AKTIV!
+            viewMode: 'grid', 
+            hidePaywall: true, 
             showBookmarksOnly: false,
             bookmarks: [],
             readIds: [],
@@ -1113,9 +1091,6 @@
             fetchSessionId: 0
         };
 
-        // ---------------------------------------------------------------------
-        // 5. INITIALISIERUNG & LOCALSTORAGE
-        // ---------------------------------------------------------------------
         function initApp() {
             const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
             document.getElementById('current-date').textContent = new Date().toLocaleDateString('de-DE', dateOptions);
@@ -1125,7 +1100,6 @@
             }
 
             try {
-                // Version v5 stellt sicher, dass BILD sofort aktiviert sind
                 const savedVersion = localStorage.getItem('un_sources_version');
                 const savedSources = JSON.parse(localStorage.getItem('un_sources'));
                 if (savedVersion === 'v8' && Array.isArray(savedSources) && savedSources.length > 0) {
@@ -1178,7 +1152,6 @@
                 state.sources = DEFAULT_SOURCES.map(s => ({ ...s, enabled: s.enabled !== false }));
             }
 
-            // Sofortige Erstbefüllung, damit die Seite direkt Inhalte zeigt
             state.articles = articlesFromCache(new Set(state.sources.filter(x => x.enabled).map(x => x.id)));
 
             const customPlaceSelect = document.getElementById('custom-feed-place');
@@ -1201,10 +1174,8 @@
 
             initWeather();
 
-            // Sofortiger paralleler Live-Abruf aller Portale beim Aufrufen der Seite
             refreshAllFeeds(false);
 
-            // Automatische Aktualisierung alle 5 Minuten & beim Zurückkehren zum Tab
             setInterval(() => {
                 if (!document.hidden) {
                     refreshAllFeeds(false);
@@ -1233,9 +1204,6 @@
             }
         }
 
-        // ---------------------------------------------------------------------
-        // 6. MULTI-PROXY RSS & ATOM PARSER (PROGRESSIVER LIVE-ABRUF)
-        // ---------------------------------------------------------------------
         function parseXmlFeed(xmlText, source) {
             if (!xmlText || typeof xmlText !== 'string') return [];
             const trimmed = xmlText.trim();
@@ -1390,7 +1358,8 @@
             let completedCount = 0;
             let liveSuccessCount = 0;
             let liveArticles = [];
-            const seenTitlePrefixes = new Map();
+            const liveSeen = new Map();
+            const liveOk = new Set();
             const feedCache = loadFeedCache();
             const maxCacheAge = 48 * 60 * 60 * 1000;
             Object.keys(feedCache).forEach(id => {
@@ -1400,20 +1369,18 @@
             const mergeAndRender = () => {
                 const merged = [...liveArticles];
 
-                // Quellen ohne frischen Treffer zeigen ihre zuletzt gespeicherten Meldungen
-                const liveSourceIds = new Set(liveArticles.map(a => a.sourceId));
+                const mergedSigs = new Set(liveArticles.map(a => a.title.toLowerCase().slice(0, 42)));
                 enabledSources.forEach(src => {
-                    if (liveSourceIds.has(src.id)) return;
+                    if (liveOk.has(src.id)) return;
                     ((feedCache[src.id] || {}).items || []).forEach(cachedItem => {
                         const sig = cachedItem.title.toLowerCase().slice(0, 42);
-                        if (!seenTitlePrefixes.has(sig)) {
-                            seenTitlePrefixes.set(sig, cachedItem);
+                        if (!mergedSigs.has(sig)) {
+                            mergedSigs.add(sig);
                             merged.push(cachedItem);
                         }
                     });
                 });
 
-                // Gemerkte Artikel erhalten
                 state.bookmarks.forEach(bm => {
                     if (!merged.some(m => m.id === bm.id)) {
                         merged.push(bm);
@@ -1432,21 +1399,21 @@
                 state.sourceStatus[src.id] = { ok: items.length > 0, count: items.length };
                 if (items.length > 0) {
                     liveSuccessCount++;
+                    liveOk.add(src.id);
                     feedCache[src.id] = {
                         ts: Date.now(),
                         items: items.map(it => ({ ...it, summary: (it.summary || '').slice(0, 500), fullText: null }))
                     };
                     items.forEach(item => {
                         const sig = item.title.toLowerCase().slice(0, 42);
-                        const existing = seenTitlePrefixes.get(sig);
+                        const existing = liveSeen.get(sig);
                         if (existing) {
                             existing.places = Array.from(new Set([...(existing.places || []), ...(item.places || [])]));
                         } else {
-                            seenTitlePrefixes.set(sig, item);
+                            liveSeen.set(sig, item);
                             liveArticles.push(item);
                         }
                     });
-                    // Progressives Echtzeit-Rendering, sobald neue Live-Feeds eintreffen
                     mergeAndRender();
                 }
 
@@ -1502,9 +1469,6 @@
             return fallbackCat || 'Politik';
         }
 
-        // ---------------------------------------------------------------------
-        // 7. FILTERUNG & SORTIERUNG (INKL. ANTI-PAYWALL-LOGIK)
-        // ---------------------------------------------------------------------
         function getFilteredAndSortedArticles() {
             const enabledSourceIds = new Set(state.sources.filter(s => s.enabled).map(s => s.id));
             let blockedByPaywallCount = 0;
@@ -1520,13 +1484,11 @@
                     return false;
                 }
 
-                if (article.scope === 'Lokal') {
-                    const articlePlaces = article.places || [];
-                    if (state.selectedPlace === 'ALL') {
-                        if (articlePlaces.length === 0 && !article.openPlace) return false;
-                    } else if (!articlePlaces.includes(state.selectedPlace)) {
-                        return false;
-                    }
+                const articlePlaces = article.places || [];
+                if (state.selectedPlace !== 'ALL') {
+                    if (!articlePlaces.includes(state.selectedPlace)) return false;
+                } else if (article.scope === 'Lokal') {
+                    if (articlePlaces.length === 0 && !article.openPlace) return false;
                 }
 
                 if (state.selectedCategory !== 'Alle') {
@@ -1592,9 +1554,6 @@
             return list;
         }
 
-        // ---------------------------------------------------------------------
-        // 8. RENDERING DER UI-KOMPONENTEN
-        // ---------------------------------------------------------------------
         function renderCategoryTabs() {
             const container = document.getElementById('category-tabs');
             container.innerHTML = CATEGORIES.map(cat => {
@@ -1658,7 +1617,6 @@
             const articles = getFilteredAndSortedArticles();
             counter.textContent = `${articles.length} ${articles.length === 1 ? 'freie Meldung' : 'freie Meldungen'}`;
 
-            // Eilmeldung prüfen (niemals Plus-Artikel als Eilmeldung anzeigen)
             const breakingArticle = state.articles.find(a => a.isBreaking && (!state.hidePaywall || !a.isPaywall));
             const banner = document.getElementById('breaking-banner');
             if (breakingArticle && !state.showBookmarksOnly) {
@@ -1790,9 +1748,6 @@
             `;
         }
 
-        // ---------------------------------------------------------------------
-        // 9. FILTER-, SORTIER-, MERKLISTEN- & ANSICHTS-HANDLER
-        // ---------------------------------------------------------------------
         function selectCategory(catId) {
             state.selectedCategory = catId;
             state.showBookmarksOnly = false;
@@ -1992,9 +1947,6 @@
             lucide.createIcons();
         }
 
-        // ---------------------------------------------------------------------
-        // 10. ARTIKEL-VORSCHAU MODAL & ANTI-PAYWALL TOGGLE
-        // ---------------------------------------------------------------------
         function openArticleModal(articleId) {
             const article = state.articles.find(a => a.id === articleId) || state.bookmarks.find(b => b.id === articleId);
             if (!article) return;
@@ -2105,9 +2057,6 @@
             lucide.createIcons();
         }
 
-        // ---------------------------------------------------------------------
-        // 11. QUELLENVERWALTUNG (MODAL MIT GRUPPIERUNG & PRESETS)
-        // ---------------------------------------------------------------------
         function openSourcesModal() {
             renderSourcesList();
             updatePaywallButtonUI();
@@ -2321,9 +2270,6 @@
             }
         }
 
-        // ---------------------------------------------------------------------
-        // 12. HILFSFUNKTIONEN (ZEIT & TOASTS)
-        // ---------------------------------------------------------------------
         function formatRelativeTime(timestamp) {
             const diffSec = Math.floor((Date.now() - timestamp) / 1000);
             if (diffSec < 60) return 'Gerade eben';
@@ -2353,9 +2299,6 @@
             }, 3000);
         }
 
-        // ---------------------------------------------------------------------
-        // 13. WETTER & UNWETTER (OPEN-METEO, OHNE API-KEY)
-        // ---------------------------------------------------------------------
         const PLACE_COORDS = {
             willich: [51.2625, 6.5456],
             kaarst: [51.2297, 6.6228],
@@ -2654,9 +2597,6 @@
             }, WEATHER_TTL);
         }
 
-        // ---------------------------------------------------------------------
-        // 14. VOLLTEXT-LESEANSICHT (ARTIKEL DIREKT IN DER SEITE LESEN)
-        // ---------------------------------------------------------------------
         const fullTextCache = {};
 
         function blocksLength(blocks) {
@@ -2841,7 +2781,6 @@
             if (article) loadFullText(article);
         }
 
-        // Kopfleiste ausblenden beim Runterscrollen, einblenden beim Hochscrollen
         (function () {
             let lastY = window.scrollY;
             window.addEventListener('scroll', () => {
@@ -2857,7 +2796,6 @@
             }, { passive: true });
         })();
 
-        // Escape-Taste schließt Modals
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeArticleModal();
@@ -2866,7 +2804,6 @@
             }
         });
 
-        // Start beim Laden der Seite
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
