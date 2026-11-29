@@ -2995,9 +2995,12 @@
             const worker = getWorkerUrl();
             if (!worker) return null;
             try {
-                const txt = await requestTextWithTimeout(worker + '/?u=' + encodeURIComponent(link), {}, 30000);
-                const data = JSON.parse(txt);
-                if (!data || !data.html) return null;
+                const res = await fetch(worker + '/?u=' + encodeURIComponent(link));
+                const data = await res.json();
+                if (!data || !data.html) {
+                    googleDebug.push('Worker: ' + (data && data.fehler ? data.fehler : 'HTTP ' + res.status) + (data && data.technik ? ' [' + data.technik.join(' ; ') + ']' : ''));
+                    return null;
+                }
                 const blocks = extractFromHtml(data.html);
                 return blocks ? { url: data.url || link, blocks } : null;
             } catch (e) {
@@ -3043,7 +3046,6 @@
             if (googleNewsId(target)) {
                 status.innerHTML = '<span class="inline-flex items-center gap-2"><span class="w-3.5 h-3.5 border-2 border-brand border-t-transparent rounded-full animate-spin"></span>Suche die Adresse des Verlags...</span>';
                 googleStage = '';
-                googleDebug = [];
                 const gid = googleNewsId(target);
                 target = await resolveGoogleNewsLinkAsync(target);
                 if (state.activeModalArticleId !== articleId) return;
