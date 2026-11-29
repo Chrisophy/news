@@ -2965,8 +2965,10 @@
         function toggleFullscreen() {
             try {
                 if (document.fullscreenElement) {
+                    try { localStorage.setItem('un_autofs', 'off'); } catch (e) {}
                     document.exitFullscreen();
                 } else {
+                    try { localStorage.setItem('un_autofs', 'on'); } catch (e) {}
                     const r = document.documentElement.requestFullscreen({ navigationUI: 'hide' });
                     if (r && r.catch) r.catch(() => showToast('Vollbild wird auf diesem Gerät nicht unterstützt.'));
                 }
@@ -2974,6 +2976,21 @@
                 showToast('Vollbild wird auf diesem Gerät nicht unterstützt.');
             }
         }
+
+        (function autoVollbild() {
+            let versucht = false;
+            document.addEventListener('click', () => {
+                if (versucht) return;
+                versucht = true;
+                let pref = 'on';
+                try { pref = localStorage.getItem('un_autofs') || 'on'; } catch (e) {}
+                if (pref === 'off' || document.fullscreenElement || !document.fullscreenEnabled || !isStandalone()) return;
+                try {
+                    const r = document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+                    if (r && r.catch) r.catch(() => {});
+                } catch (e) {}
+            }, true);
+        })();
 
         document.addEventListener('fullscreenchange', () => { try { updateInstallButton(); } catch (e) {} });
         if (window.matchMedia) {
