@@ -169,8 +169,15 @@
         article.news-row h2, article.news-row h3 { font-size: 1.2rem; }
         .hdr > div, .topbar > div { max-width: calc(80rem / .88); }
         .hdr h1 { font-size: 2.45rem !important; line-height: 1 !important; white-space: nowrap; letter-spacing: -.015em; }
+        .hdr-titlewrap { text-align: center; }
+        @media (min-width: 768px) {
+            .hdr-left { flex: 1; }
+            .hdr-logo { flex: 1; }
+            .hdr-titlewrap { flex: 1; }
+        }
         @media (max-width: 767px) {
-            .hdr-logo { width: 100%; }
+            .hdr .hdr-logo { width: 100%; display: grid; grid-template-columns: 2.75rem 1fr 2.75rem; align-items: center; gap: .25rem; }
+            .hdr .hdr-logo::after { content: ''; }
             .hdr-mbtns { width: 100%; justify-content: space-between; }
             .hdr-mbtns button { padding: .6rem .95rem !important; }
         }
@@ -299,7 +306,7 @@
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 
                 <!-- Logo & Untertitel -->
-                <div class="flex flex-wrap items-center justify-between gap-y-2.5">
+                <div class="hdr-left flex flex-wrap items-center justify-between gap-y-2.5">
                     <div class="hdr-logo flex items-center gap-3 cursor-pointer" onclick="resetAllFilters()">
                         <div class="w-11 h-11 rounded-2xl bg-white shadow-lg flex items-center justify-center shrink-0">
                             <svg viewBox="0 0 40 40" class="w-8 h-8" aria-hidden="true">
@@ -308,7 +315,7 @@
                                 <circle cx="20" cy="20" r="6.5" fill="#F4D840" stroke="#0A0A0A" stroke-width="2"/>
                             </svg>
                         </div>
-                        <div>
+                        <div class="hdr-titlewrap">
                             <h1 class="font-serif font-black tracking-tight text-slate-900 dark:text-white leading-none">Chrisophy <span class="text-brand-dark dark:text-brand">News</span></h1>
                             <p class="hidden sm:block text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium tracking-wide uppercase">
                                 Deutschland, Welt & Lokal (Niederrhein &amp; Düsseldorf)
