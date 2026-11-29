@@ -2,7 +2,7 @@
 <html lang="de" class="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chrisophy News — Deutscher & Lokaler Nachrichten-Aggregator</title>
     <meta name="theme-color" content="#077C9C">
     <meta name="application-name" content="Chrisophy News">
@@ -278,6 +278,10 @@
                 <button onclick="installApp()" id="btn-install" class="hidden flex items-center gap-1 text-brand-yellow hover:text-white transition-colors font-semibold cursor-pointer" title="Als App auf dem Startbildschirm installieren">
                     <i data-lucide="download" class="w-3.5 h-3.5"></i>
                     <span>App installieren</span>
+                </button>
+                <button onclick="toggleFullscreen()" id="btn-fullscreen" class="hidden flex items-center gap-1 text-white hover:text-brand transition-colors font-medium cursor-pointer" title="Vollbild ohne Statusleiste">
+                    <i data-lucide="maximize" class="w-3.5 h-3.5"></i>
+                    <span id="fs-label">Vollbild</span>
                 </button>
                 <button onclick="refreshAllFeeds(true)" id="btn-refresh" class="flex items-center gap-1 text-white hover:text-brand transition-colors font-medium cursor-pointer" title="Nachrichten jetzt aktualisieren">
                     <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="refresh-icon"></i>
@@ -2936,7 +2940,9 @@
         let deferredInstallPrompt = null;
 
         function isStandalone() {
-            return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+            const mq = q => !!(window.matchMedia && window.matchMedia(q).matches);
+            return mq('(display-mode: standalone)') || mq('(display-mode: fullscreen)') || mq('(display-mode: minimal-ui)') || mq('(display-mode: window-controls-overlay)')
+                || window.navigator.standalone === true || /[?&]source=pwa(&|$)/.test(location.search);
         }
 
         function updateInstallButton() {
@@ -2945,6 +2951,31 @@
             const hide = isStandalone() || !/^https?:$/.test(location.protocol);
             btn.classList.toggle('hidden', hide);
             btn.classList.toggle('flex', !hide);
+            const fsBtn = document.getElementById('btn-fullscreen');
+            if (fsBtn) {
+                const zeigen = isStandalone() && !!document.fullscreenEnabled && !!document.documentElement.requestFullscreen;
+                fsBtn.classList.toggle('hidden', !zeigen);
+                fsBtn.classList.toggle('flex', zeigen);
+                document.getElementById('fs-label').textContent = document.fullscreenElement ? 'Vollbild beenden' : 'Vollbild';
+            }
+        }
+
+        function toggleFullscreen() {
+            try {
+                if (document.fullscreenElement) {
+                    document.exitFullscreen();
+                } else {
+                    const r = document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+                    if (r && r.catch) r.catch(() => showToast('Vollbild wird auf diesem Gerät nicht unterstützt.'));
+                }
+            } catch (e) {
+                showToast('Vollbild wird auf diesem Gerät nicht unterstützt.');
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => { try { updateInstallButton(); } catch (e) {} });
+        if (window.matchMedia) {
+            try { window.matchMedia('(display-mode: standalone)').addEventListener('change', () => updateInstallButton()); } catch (e) {}
         }
 
         window.addEventListener('beforeinstallprompt', e => {
