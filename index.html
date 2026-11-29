@@ -2806,24 +2806,48 @@
             }
         }
 
+        let googleStage = '';
+        let googleDebug = [];
+        const googlePrefetched = {};
+        const GOOGLE_COOKIE = 'CONSENT=YES+; SOCS=CAI';
+
+        function describeHtml(html) {
+            const t = (html.match(/<title[^>]*>([^<]{0,60})/i) || [])[1] || '';
+            const consent = /consent\.google|Bevor Sie zu Google|Before you continue/i.test(html) ? ' Einwilligungsseite' : '';
+            return html.length + ' Zeichen' + consent + (t ? ', Titel „' + t.trim() + '“' : '');
+        }
+
         async function fetchGoogleArticleParams(id) {
-            const targets = ['https://news.google.com/articles/' + id, 'https://news.google.com/rss/articles/' + id];
+            const targets = ['https://news.google.com/articles/' + id + '?hl=de&gl=DE&ceid=DE:de', 'https://news.google.com/rss/articles/' + id + '?hl=de&gl=DE&ceid=DE:de'];
             const proxies = [
-                (u) => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
-                (u) => 'https://corsproxy.io/?' + encodeURIComponent(u),
-                (u) => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u)
+                ['Reader', (u) => ({ url: 'https://r.jina.ai/' + u, opts: { headers: { 'X-Return-Format': 'html', 'X-Set-Cookie': GOOGLE_COOKIE } } })],
+                ['allorigins', (u) => ({ url: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u), opts: {} })],
+                ['corsproxy', (u) => ({ url: 'https://corsproxy.io/?' + encodeURIComponent(u), opts: {} })],
+                ['codetabs', (u) => ({ url: 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u), opts: {} })]
             ];
             for (const target of targets) {
                 try {
-                    return await Promise.any(proxies.map(async (makeUrl) => {
-                        const html = await requestTextWithTimeout(makeUrl(target), {}, 9000);
-                        const sg = html.match(/data-n-a-sg="([^"]+)"/);
-                        const ts = html.match(/data-n-a-ts="([^"]+)"/);
-                        if (!sg || !ts) throw new Error('keine Parameter');
-                        return { sg: sg[1], ts: ts[1] };
+                    return await Promise.any(proxies.map(async ([name, make]) => {
+                        try {
+                            const r = make(target);
+                            const html = await requestTextWithTimeout(r.url, r.opts, 12000);
+                            const sg = html.match(/data-n-a-sg="([^"]+)"/);
+                            const ts = html.match(/data-n-a-ts="([^"]+)"/);
+                            if (sg && ts) return { sg: sg[1], ts: ts[1] };
+                            if (html.length > 5000 && !/news\.google\.com|consent\.google/i.test(html.slice(0, 3000))) {
+                                const blocks = extractFromHtml(html);
+                                const canon = (html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)/i) || html.match(/<meta[^>]+property=["']og:url["'][^>]+content=["']([^"']+)/i) || [])[1];
+                                if (blocks && canon && /^https?:\/\//.test(canon)) return { url: canon, blocks };
+                            }
+                            throw new Error(describeHtml(html));
+                        } catch (err) {
+                            googleDebug.push(name + ': ' + (err && err.message ? err.message : err));
+                            throw err;
+                        }
                     }));
                 } catch (e) {}
             }
+            googleStage = 'Schritt 1 (Google-Seite laden)';
             return null;
         }
 
@@ -2853,22 +2877,45 @@
             const proxies = [
                 (u) => 'https://corsproxy.io/?' + encodeURIComponent(u),
                 (u) => 'https://corsproxy.io/?url=' + encodeURIComponent(u),
-                (u) => 'https://thingproxy.freeboard.io/fetch/' + u
+                (u) => 'https://thingproxy.freeboard.io/fetch/' + u,
+                (u) => 'https://cors-anywhere.herokuapp.com/' + u
             ];
             try {
                 return await Promise.any(proxies.map(async (makeUrl) => {
-                    const text = await requestTextWithTimeout(makeUrl(target), {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-                        body
-                    }, 10000);
-                    const url = parseBatchExecute(text);
-                    if (!url) throw new Error('keine Adresse');
-                    return url;
+                    const host = new URL(makeUrl(target)).hostname;
+                    try {
+                        const text = await requestTextWithTimeout(makeUrl(target), {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                            body
+                        }, 10000);
+                        const url = parseBatchExecute(text);
+                        if (!url) throw new Error('keine Adresse in Antwort (' + text.length + ' Zeichen)');
+                        return url;
+                    } catch (err) {
+                        googleDebug.push('POST ' + host + ': ' + (err && err.message ? err.message : err));
+                        throw err;
+                    }
                 }));
             } catch (e) {
+                googleStage = 'Schritt 2 (Adresse bei Google abfragen)';
                 return null;
             }
+        }
+
+        async function viaReaderDirect(id) {
+            const target = 'https://news.google.com/rss/articles/' + id + '?hl=de&gl=DE&ceid=DE:de';
+            try {
+                const txt = await requestTextWithTimeout('https://r.jina.ai/' + target, { headers: { 'Accept': 'application/json', 'X-Set-Cookie': GOOGLE_COOKIE } }, 25000);
+                const data = JSON.parse(txt).data || {};
+                googleDebug.push('Reader direkt: Adresse ' + (data.url ? new URL(data.url).hostname : 'keine') + ', Text ' + (data.content ? data.content.length : 0) + ' Zeichen');
+                if (data.url && /^https?:\/\//.test(data.url) && !/google\./.test(new URL(data.url).hostname)) {
+                    return { url: data.url, blocks: data.content ? parseReaderMarkdown(data.content) : null };
+                }
+            } catch (e) {
+                googleDebug.push('Reader direkt: ' + (e && e.message ? e.message : e));
+            }
+            return null;
         }
 
         async function resolveGoogleNewsLinkAsync(link) {
@@ -2884,6 +2931,11 @@
 
             const params = await fetchGoogleArticleParams(id);
             if (!params) return link;
+            if (params.url) {
+                googlePrefetched[id] = params.blocks;
+                rememberResolved(id, params.url);
+                return params.url;
+            }
             const url = await decodeGoogleNewsId(id, params);
             if (!url) return link;
             rememberResolved(id, url);
@@ -2948,10 +3000,25 @@
             let target = article.link;
             if (googleNewsId(target)) {
                 status.innerHTML = '<span class="inline-flex items-center gap-2"><span class="w-3.5 h-3.5 border-2 border-brand border-t-transparent rounded-full animate-spin"></span>Suche die Adresse des Verlags...</span>';
+                googleStage = '';
+                googleDebug = [];
+                const gid = googleNewsId(target);
                 target = await resolveGoogleNewsLinkAsync(target);
                 if (state.activeModalArticleId !== articleId) return;
+                let directBlocks = null;
                 if (googleNewsId(target)) {
-                    status.innerHTML = 'Google News gibt die Adresse des Verlags hier nicht frei. Den Text findest du über „Original beim Verlag“. <button onclick="retryFullText()" class="underline font-semibold cursor-pointer">Erneut versuchen</button>';
+                    const direct = await viaReaderDirect(gid);
+                    if (state.activeModalArticleId !== articleId) return;
+                    if (direct) {
+                        rememberResolved(gid, direct.url);
+                        target = direct.url;
+                        directBlocks = direct.blocks;
+                    }
+                } else if (googlePrefetched[gid]) {
+                    directBlocks = googlePrefetched[gid];
+                }
+                if (googleNewsId(target)) {
+                    status.innerHTML = 'Google News gibt die Adresse des Verlags hier nicht frei' + (googleStage ? ' (hängt bei: ' + googleStage + ')' : '') + '. ' + (googleDebug.length ? '<br><span class="text-xs opacity-80">Technik: ' + googleDebug.slice(0, 8).join(' | ').replace(/</g, '&lt;') + '</span><br>' : '') + 'Den Text findest du über „Original beim Verlag“. <button onclick="retryFullText()" class="underline font-semibold cursor-pointer">Erneut versuchen</button>';
                     return;
                 }
                 document.getElementById('modal-external-link').href = target;
@@ -2959,6 +3026,13 @@
                     document.getElementById('modal-domain').textContent = new URL(target).hostname.replace('www.', '');
                 } catch (e) {}
                 status.innerHTML = '<span class="inline-flex items-center gap-2"><span class="w-3.5 h-3.5 border-2 border-brand border-t-transparent rounded-full animate-spin"></span>Lade den vollständigen Artikeltext...</span>';
+                if (directBlocks) {
+                    fullTextCache[articleId] = directBlocks;
+                    lead.classList.add('hidden');
+                    renderFullTextBlocks(directBlocks);
+                    status.textContent = '';
+                    return;
+                }
             }
             const blocks = await fetchArticleBlocks(target);
             if (state.activeModalArticleId !== articleId) return;
