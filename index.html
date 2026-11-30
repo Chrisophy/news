@@ -4288,16 +4288,10 @@
             });
         }
 
-        function getWorkerUrl() {
-            try { return (localStorage.getItem('un_worker') || '').trim().replace(/\/+$/, ''); } catch (e) { return ''; }
-        }
+        const WORKER_URL = 'https://winter-flower-9838.zusatzmetall.workers.dev';
 
-        function setWorkerUrl() {
-            const aktuell = getWorkerUrl();
-            const eingabe = window.prompt('Adresse deines Weiterleitungsdienstes (Cloudflare Worker), z. B. https://news.deinname.workers.dev\nLeer lassen zum Entfernen:', aktuell);
-            if (eingabe === null) return;
-            try { localStorage.setItem('un_worker', eingabe.trim()); } catch (e) {}
-            retryFullText();
+        function getWorkerUrl() {
+            return WORKER_URL.replace(/\/+$/, '');
         }
 
         async function fetchViaWorker(link, titel, quelle) {
@@ -4371,7 +4365,7 @@
                     directBlocks = googlePrefetched[gid];
                 }
                 if (googleNewsId(target)) {
-                    status.innerHTML = 'Google News gibt die Adresse des Verlags hier nicht frei' + (googleStage ? ' (hängt bei: ' + googleStage + ')' : '') + '. ' + (googleDebug.length ? '<br><span class="text-xs opacity-80">Technik: ' + [...new Set(googleDebug)].slice(0, 14).join(' | ').replace(/</g, '&lt;') + '</span><br>' : '') + 'Den Text findest du über „Original beim Verlag“. <button onclick="retryFullText()" class="underline font-semibold cursor-pointer">Erneut versuchen</button> · <button onclick="setWorkerUrl()" class="underline font-semibold cursor-pointer">Weiterleitungsdienst eintragen</button>';
+                    status.innerHTML = 'Google News gibt die Adresse des Verlags hier nicht frei' + (googleStage ? ' (hängt bei: ' + googleStage + ')' : '') + '. ' + (googleDebug.length ? '<br><span class="text-xs opacity-80">Technik: ' + [...new Set(googleDebug)].slice(0, 14).join(' | ').replace(/</g, '&lt;') + '</span><br>' : '') + 'Den Text findest du über „Original beim Verlag“. <button onclick="retryFullText()" class="underline font-semibold cursor-pointer">Erneut versuchen</button>';
                     return;
                 }
                 document.getElementById('modal-external-link').href = target;
@@ -4400,7 +4394,7 @@
                     ? 'Hinweis: Der Verlag zeigt hier nur einen Teil des Artikels, der Rest ist für Abonnenten.'
                     : '';
             } else {
-                status.innerHTML = 'Der vollständige Text konnte gerade nicht geladen werden. <button onclick="retryFullText()" class="underline font-semibold cursor-pointer">Erneut versuchen</button> · <button onclick="setWorkerUrl()" class="underline font-semibold cursor-pointer">Weiterleitungsdienst eintragen</button>';
+                status.innerHTML = 'Der vollständige Text konnte gerade nicht geladen werden. <button onclick="retryFullText()" class="underline font-semibold cursor-pointer">Erneut versuchen</button>';
             }
         }
 
