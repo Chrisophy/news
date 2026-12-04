@@ -4301,7 +4301,14 @@
             const worker = getWorkerUrl();
             if (!worker) return null;
             try {
-                const res = await fetch(worker + '/?u=' + encodeURIComponent(link) + (titel ? '&t=' + encodeURIComponent(titel) : '') + (quelle ? '&s=' + encodeURIComponent(quelle) : '') + (domain ? '&d=' + encodeURIComponent(domain) : ''));
+                const workerUrl = worker + '/?u=' + encodeURIComponent(link) + (titel ? '&t=' + encodeURIComponent(titel) : '') + (quelle ? '&s=' + encodeURIComponent(quelle) : '') + (domain ? '&d=' + encodeURIComponent(domain) : '');
+                let res;
+                try {
+                    res = await fetch(workerUrl);
+                } catch (firstErr) {
+                    await new Promise(r => setTimeout(r, 1500));
+                    res = await fetch(workerUrl);
+                }
                 const data = await res.json();
                 if (!data || !data.html) {
                     googleDebug.push('Worker: ' + (data && data.fehler ? data.fehler : 'HTTP ' + res.status) + (data && data.technik ? ' [' + data.technik.join(' ; ') + ']' : ''));
