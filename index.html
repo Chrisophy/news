@@ -1643,6 +1643,7 @@
                 const cats = Array.from(node.querySelectorAll('category')).map(c => c.textContent || c.getAttribute('term') || '');
                 const enclosure = node.querySelector('enclosure[url], media\\:content[url]')?.getAttribute('url') || '';
                 const encoded = node.querySelector('content\\:encoded')?.textContent || '';
+                const publisherUrl = node.querySelector('source')?.getAttribute('url') || '';
 
                 return normalizeArticle(source, {
                     title,
@@ -1651,6 +1652,7 @@
                     pubDate,
                     categories: cats,
                     content: encoded,
+                    publisherUrl,
                     image: enclosure
                 }, idx);
             });
@@ -1755,6 +1757,7 @@
                 summary: cleanSummary || 'Keine weitere Vorschau verfügbar. Der vollständige Text wird beim Öffnen des Artikels geladen.',
                 fullText: source.kind === 'gnews' ? null : htmlToBlocks(raw.content),
                 link: raw.link || source.url,
+                publisherUrl: raw.publisherUrl || '',
                 timestamp: pubTime,
                 image: raw.image || ''
             };
@@ -4294,11 +4297,11 @@
             return WORKER_URL.replace(/\/+$/, '');
         }
 
-        async function fetchViaWorker(link, titel, quelle) {
+        async function fetchViaWorker(link, titel, quelle, domain) {
             const worker = getWorkerUrl();
             if (!worker) return null;
             try {
-                const res = await fetch(worker + '/?u=' + encodeURIComponent(link) + (titel ? '&t=' + encodeURIComponent(titel) : '') + (quelle ? '&s=' + encodeURIComponent(quelle) : ''));
+                const res = await fetch(worker + '/?u=' + encodeURIComponent(link) + (titel ? '&t=' + encodeURIComponent(titel) : '') + (quelle ? '&s=' + encodeURIComponent(quelle) : '') + (domain ? '&d=' + encodeURIComponent(domain) : ''));
                 const data = await res.json();
                 if (!data || !data.html) {
                     googleDebug.push('Worker: ' + (data && data.fehler ? data.fehler : 'HTTP ' + res.status) + (data && data.technik ? ' [' + data.technik.join(' ; ') + ']' : ''));
@@ -4332,7 +4335,7 @@
             let target = article.link;
             googleDebug = [];
             if (getWorkerUrl()) {
-                const w = await fetchViaWorker(target, article.title, article.sourceName);
+                const w = await fetchViaWorker(target, article.title, article.sourceName, article.publisherUrl);
                 if (state.activeModalArticleId !== articleId) return;
                 if (w) {
                     if (w.url && w.url !== article.link) {
