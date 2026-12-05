@@ -4291,6 +4291,26 @@
             });
         }
 
+        const pubDomains = (function () {
+            try {
+                const saved = JSON.parse(localStorage.getItem('un_pub_domains'));
+                return saved && typeof saved === 'object' ? saved : {};
+            } catch (e) {
+                return {};
+            }
+        })();
+
+        function rememberPubDomain(name, url) {
+            try {
+                const host = new URL(url).hostname.replace(/^www\./, '');
+                if (!name || !host || /(^|\.)google\./.test(host)) return;
+                pubDomains[name] = host;
+                const keys = Object.keys(pubDomains);
+                if (keys.length > 200) keys.slice(0, keys.length - 200).forEach(k => delete pubDomains[k]);
+                localStorage.setItem('un_pub_domains', JSON.stringify(pubDomains));
+            } catch (e) {}
+        }
+
         const WORKER_URL = 'https://winter-flower-9838.zusatzmetall.workers.dev';
 
         function getWorkerUrl() {
@@ -4342,9 +4362,10 @@
             let target = article.link;
             googleDebug = [];
             if (getWorkerUrl()) {
-                const w = await fetchViaWorker(target, article.title, article.sourceName, article.publisherUrl);
+                const w = await fetchViaWorker(target, article.title, article.sourceName, article.publisherUrl || pubDomains[article.sourceName] || '');
                 if (state.activeModalArticleId !== articleId) return;
                 if (w) {
+                    if (w.url && googleNewsId(article.link)) rememberPubDomain(article.sourceName, w.url);
                     if (w.url && w.url !== article.link) {
                         document.getElementById('modal-external-link').href = w.url;
                         try { document.getElementById('modal-domain').textContent = new URL(w.url).hostname.replace('www.', ''); } catch (e) {}
