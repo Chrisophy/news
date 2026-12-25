@@ -1,0 +1,27 @@
+name: News laden
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: news
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Feeds holen
+        run: |
+          SCRIPT=$(git ls-files '*news_feeds.py' | head -n 1)
+          python3 "$SCRIPT"
+          echo "DATA=$(dirname "$SCRIPT")/news.json" >> "$GITHUB_ENV"
+      - name: Speichern
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DATA"
+          git diff --cached --quiet || git commit -m "News aktualisiert"
+          git pull --rebase
+          git push
