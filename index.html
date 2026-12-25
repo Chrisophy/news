@@ -1764,6 +1764,20 @@
             };
         }
 
+        async function loadServerFeeds() {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 8000);
+            try {
+                const res = await fetch('news.json?t=' + Date.now(), { cache: 'no-store', signal: controller.signal });
+                if (!res.ok) return {};
+                return (await res.json()).feeds || {};
+            } catch (e) {
+                return {};
+            } finally {
+                clearTimeout(timeoutId);
+            }
+        }
+
         async function refreshAllFeeds(isManual = false) {
             if (isManual) loadWeatherPanel(true);
             const sessionId = ++state.fetchSessionId;
@@ -1821,11 +1835,16 @@
             const pause = ms => new Promise(r => setTimeout(r, ms));
             const freshMs = 30 * 60 * 1000;
             const failedGoogle = [];
+            const serverFeeds = loadServerFeeds();
 
             const worker = async (src, isRetry = false) => {
                 const stored = feedCache[src.id];
                 const useStored = !isManual && src.kind === 'gnews' && stored && (stored.items || []).length > 0 && Date.now() - stored.ts < freshMs;
-                const items = useStored ? stored.items : await fetchSingleFeed(src);
+                const server = src.kind === 'gnews' ? (await serverFeeds)[src.id] : null;
+                const fromServer = !!server && Date.now() - server.ts < 6 * 60 * 60 * 1000 && (server.items || []).length > 0;
+                const items = fromServer
+                    ? server.items.map((it, idx) => normalizeArticle(src, it, idx))
+                    : (useStored ? stored.items : await fetchSingleFeed(src));
                 if (sessionId !== state.fetchSessionId) return false;
 
                 if (!isRetry) completedCount++;
@@ -1834,7 +1853,7 @@
                 if (items.length > 0) {
                     liveSuccessCount++;
                     liveOk.add(src.id);
-                    if (!useStored) {
+                    if (!useStored || fromServer) {
                         feedCache[src.id] = {
                             ts: Date.now(),
                             items: items.map(it => ({ ...it, summary: (it.summary || '').slice(0, 500), fullText: null }))
@@ -1857,7 +1876,7 @@
 
                 statusText.textContent = `Lade Live-Feeds (${completedCount}/${totalSources} Portale)...`;
                 progressText.textContent = `Lade Live-Feeds (${completedCount}/${totalSources} Portale) — ${src.name.replace(' (Ohne RP+)', '').replace(' (Frei)', '')}`;
-                return !useStored;
+                return !useStored && !fromServer;
             };
 
             const queue = enabledSources.filter(s => s.kind !== 'gnews');
