@@ -1696,8 +1696,9 @@
                 viaXmlProxy(u => `https://corsproxy.io/?${encodeURIComponent(u)}`)
             ];
 
-            let order = strategies.map((_, i) => i);
-            try {
+            const isGoogle = source.kind === 'gnews';
+            let order = isGoogle ? [0, 1] : strategies.map((_, i) => i);
+            if (!isGoogle) try {
                 const pref = Number(sessionStorage.getItem('un_pref_strategy'));
                 if (Number.isInteger(pref) && pref >= 0 && pref < strategies.length) {
                     order = [pref, ...order.filter(i => i !== pref)];
@@ -1708,7 +1709,7 @@
                 try {
                     const items = await strategies[i]();
                     if (items && items.length > 0) {
-                        try { sessionStorage.setItem('un_pref_strategy', String(i)); } catch (e) {}
+                        if (!isGoogle) try { sessionStorage.setItem('un_pref_strategy', String(i)); } catch (e) {}
                         return items;
                     }
                 } catch (e) {}
@@ -1817,19 +1818,29 @@
                 renderNews();
             };
 
-            const worker = async (src) => {
-                const items = await fetchSingleFeed(src);
-                if (sessionId !== state.fetchSessionId) return;
+            const pause = ms => new Promise(r => setTimeout(r, ms));
+            const freshMs = 30 * 60 * 1000;
+            const failedGoogle = [];
 
-                completedCount++;
+            const worker = async (src, isRetry = false) => {
+                const stored = feedCache[src.id];
+                const useStored = !isManual && src.kind === 'gnews' && stored && (stored.items || []).length > 0 && Date.now() - stored.ts < freshMs;
+                const items = useStored ? stored.items : await fetchSingleFeed(src);
+                if (sessionId !== state.fetchSessionId) return false;
+
+                if (!isRetry) completedCount++;
                 state.sourceStatus[src.id] = { ok: items.length > 0, count: items.length };
+                if (items.length === 0 && src.kind === 'gnews' && !isRetry) failedGoogle.push(src);
                 if (items.length > 0) {
                     liveSuccessCount++;
                     liveOk.add(src.id);
-                    feedCache[src.id] = {
-                        ts: Date.now(),
-                        items: items.map(it => ({ ...it, summary: (it.summary || '').slice(0, 500), fullText: null }))
-                    };
+                    if (!useStored) {
+                        feedCache[src.id] = {
+                            ts: Date.now(),
+                            items: items.map(it => ({ ...it, summary: (it.summary || '').slice(0, 500), fullText: null }))
+                        };
+                        saveFeedCache(feedCache);
+                    }
                     items.forEach(item => {
                         const sig = item.title.toLowerCase().slice(0, 42);
                         const existing = liveSeen.get(sig);
@@ -1846,14 +1857,33 @@
 
                 statusText.textContent = `Lade Live-Feeds (${completedCount}/${totalSources} Portale)...`;
                 progressText.textContent = `Lade Live-Feeds (${completedCount}/${totalSources} Portale) — ${src.name.replace(' (Ohne RP+)', '').replace(' (Frei)', '')}`;
+                return !useStored;
             };
 
-            const queue = [...enabledSources];
-            await Promise.all(Array.from({ length: 6 }, async () => {
-                while (queue.length > 0) {
+            const queue = enabledSources.filter(s => s.kind !== 'gnews');
+            const googleQueue = enabledSources.filter(s => s.kind === 'gnews');
+            const normalRuns = Array.from({ length: 4 }, async () => {
+                while (queue.length > 0 && sessionId === state.fetchSessionId) {
                     await worker(queue.shift());
                 }
-            }));
+            });
+            const googleRun = (async () => {
+                for (const src of googleQueue) {
+                    if (sessionId !== state.fetchSessionId) return;
+                    if (await worker(src)) await pause(1500);
+                }
+            })();
+            await Promise.all([...normalRuns, googleRun]);
+
+            if (failedGoogle.length > 0 && sessionId === state.fetchSessionId) {
+                progressText.textContent = `Zweiter Versuch für ${failedGoogle.length} Orts-Feeds...`;
+                await pause(8000);
+                for (const src of failedGoogle) {
+                    if (sessionId !== state.fetchSessionId) break;
+                    await worker(src, true);
+                    await pause(2500);
+                }
+            }
 
             if (sessionId !== state.fetchSessionId) return;
 
