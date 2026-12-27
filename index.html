@@ -1840,11 +1840,17 @@
             const worker = async (src, isRetry = false) => {
                 const stored = feedCache[src.id];
                 const useStored = !isManual && src.kind === 'gnews' && stored && (stored.items || []).length > 0 && Date.now() - stored.ts < freshMs;
-                const server = src.kind === 'gnews' ? (await serverFeeds)[src.id] : null;
-                const fromServer = !!server && Date.now() - server.ts < 6 * 60 * 60 * 1000 && (server.items || []).length > 0;
-                const items = fromServer
-                    ? server.items.map((it, idx) => normalizeArticle(src, it, idx))
+                const server = (await serverFeeds)[src.id] || null;
+                const serverItems = server && Array.isArray(server.items) ? server.items : [];
+                const serverAge = server ? Date.now() - server.ts : Infinity;
+                let fromServer = serverItems.length > 0 && serverAge < 6 * 60 * 60 * 1000;
+                let items = fromServer
+                    ? serverItems.map((it, idx) => normalizeArticle(src, it, idx))
                     : (useStored ? stored.items : await fetchSingleFeed(src));
+                if (items.length === 0 && serverItems.length > 0 && serverAge < 72 * 60 * 60 * 1000) {
+                    items = serverItems.map((it, idx) => normalizeArticle(src, it, idx));
+                    fromServer = true;
+                }
                 if (sessionId !== state.fetchSessionId) return false;
 
                 if (!isRetry) completedCount++;
