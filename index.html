@@ -1485,7 +1485,9 @@
             activeModalArticleId: null,
             lastFetchTimestamp: 0,
             sourceStatus: {},
-            fetchSessionId: 0
+            fetchSessionId: 0,
+            visibleCount: 60,
+            filterSig: ''
         };
 
         // ---------------------------------------------------------------------
@@ -1756,7 +1758,8 @@
                 isPaywall,
                 title: cleanTitle,
                 summary: cleanSummary || 'Keine weitere Vorschau verfügbar. Der vollständige Text wird beim Öffnen des Artikels geladen.',
-                fullText: source.kind === 'gnews' ? null : htmlToBlocks(raw.content),
+                fullText: null,
+                contentHtml: source.kind === 'gnews' ? '' : String(raw.content || '').slice(0, 6000),
                 link: raw.link || source.url,
                 publisherUrl: raw.publisherUrl || '',
                 timestamp: pubTime,
@@ -1805,7 +1808,18 @@
                 if (!feedCache[id] || Date.now() - feedCache[id].ts > maxCacheAge) delete feedCache[id];
             });
 
-            const mergeAndRender = () => {
+            let mergeTimer = null;
+            const mergeAndRender = (final = false) => {
+                if (final === true) {
+                    clearTimeout(mergeTimer);
+                    mergeTimer = null;
+                    doMerge();
+                    return;
+                }
+                if (mergeTimer) return;
+                mergeTimer = setTimeout(() => { mergeTimer = null; doMerge(); }, 700);
+            };
+            const doMerge = () => {
                 const merged = [...liveArticles];
 
                 // Quellen ohne frischen Treffer zeigen ihre zuletzt gespeicherten Meldungen
@@ -1862,7 +1876,7 @@
                     if (!useStored || fromServer) {
                         feedCache[src.id] = {
                             ts: Date.now(),
-                            items: items.map(it => ({ ...it, summary: (it.summary || '').slice(0, 500), fullText: null }))
+                            items: items.map(it => ({ ...it, summary: (it.summary || '').slice(0, 500), fullText: null, contentHtml: '' }))
                         };
                         saveFeedCache(feedCache);
                     }
@@ -1913,7 +1927,7 @@
             if (sessionId !== state.fetchSessionId) return;
 
             saveFeedCache(feedCache);
-            mergeAndRender();
+            mergeAndRender(true);
             state.lastFetchTimestamp = Date.now();
 
             loadingBar.classList.add('hidden');
@@ -2190,16 +2204,32 @@
             emptyState.classList.add('hidden');
             container.classList.remove('hidden');
 
+            const sig = [state.selectedCategory, state.selectedSource, state.selectedPlace, state.sortBy, state.searchQuery, state.showBookmarksOnly].join('|');
+            if (sig !== state.filterSig) {
+                state.filterSig = sig;
+                state.visibleCount = 60;
+            }
+            const shown = articles.slice(0, state.visibleCount);
+            const rest = articles.length - shown.length;
+            const moreButton = rest > 0
+                ? `<div class="col-span-full flex justify-center py-4"><button onclick="showMoreArticles()" class="px-5 py-2.5 rounded-xl bg-brand text-white font-semibold text-sm">Mehr anzeigen (${rest} weitere)</button></div>`
+                : '';
+
             if (state.viewMode === 'grid') {
                 container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3';
-                container.innerHTML = articles.map(article => createCardHTML(article)).join('');
+                container.innerHTML = shown.map(article => createCardHTML(article)).join('') + moreButton;
             } else {
                 container.className = 'flex flex-col gap-2';
-                container.innerHTML = articles.map(article => createListRowHTML(article)).join('');
+                container.innerHTML = shown.map(article => createListRowHTML(article)).join('') + moreButton;
             }
 
             lucide.createIcons();
             ttsUpdateButtons();
+        }
+
+        function showMoreArticles() {
+            state.visibleCount += 60;
+            renderNews();
         }
 
         function catAccent(article) {
@@ -4410,7 +4440,12 @@
             box.innerHTML = '';
             lead.classList.remove('hidden');
 
-            const cached = article.fullText || fullTextCache[article.id];
+            let ownBlocks = article.fullText;
+            if (!ownBlocks && article.contentHtml) {
+                try { ownBlocks = htmlToBlocks(article.contentHtml); } catch (e) { ownBlocks = null; }
+                if (ownBlocks && ownBlocks.length) article.fullText = ownBlocks; else ownBlocks = null;
+            }
+            const cached = ownBlocks || fullTextCache[article.id];
             if (cached) {
                 lead.classList.add('hidden');
                 renderFullTextBlocks(cached);
