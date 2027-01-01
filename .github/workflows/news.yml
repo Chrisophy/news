@@ -1,7 +1,7 @@
 name: News laden
 on:
   schedule:
-    - cron: '3,33 * * * *'
+    - cron: '3,23,43 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
